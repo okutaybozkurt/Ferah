@@ -12,15 +12,17 @@ Mac'indeki yedi geliştirici önbelleğini temizler. Başka hiçbir şeye dokunm
 
 ## Kurulum
 
-macOS 26 ve Xcode 26 gerekir.
+**İndir:** [Ferah.dmg](https://github.com/okutaybozkurt/Ferah/releases/latest/download/Ferah.dmg) dosyasını aç, Ferah'ı Uygulamalar'a sürükle.
+
+**Terminal:** Ferah'ı kurar ya da günceller.
 
 ```bash
-git clone https://github.com/okutaybozkurt/Ferah.git
-cd Ferah
-./scripts/kur.sh
+curl -fsSL https://raw.githubusercontent.com/okutaybozkurt/Ferah/main/scripts/install.sh | zsh
 ```
 
-Önce denemek istersen `./scripts/dene.sh` çalıştır. Ferah'ı sahte dosyalarla açar, seninkilere dokunmaz.
+macOS 26 gerekir. İndirdiğin uygulamayı macOS ilk açılışta engellerse **Sistem Ayarları > Gizlilik ve Güvenlik**'te **Yine de Aç**'a bas. Terminalden kurunca bu uyarı çıkmaz.
+
+[Kendin derleyebilir ya da sahte dosyalarla deneyebilirsin](CONTRIBUTING.md) (İngilizce).
 
 ## Neyi temizler
 

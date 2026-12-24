@@ -12,15 +12,17 @@ Clears seven developer caches on your Mac. Touches nothing else.
 
 ## Install
 
-You need macOS 26 and Xcode 26.
+**Download:** open [Ferah.dmg](https://github.com/okutaybozkurt/Ferah/releases/latest/download/Ferah.dmg) and drag Ferah to Applications.
+
+**Terminal:** installs Ferah, or updates it.
 
 ```bash
-git clone https://github.com/okutaybozkurt/Ferah.git
-cd Ferah
-./scripts/kur.sh
+curl -fsSL https://raw.githubusercontent.com/okutaybozkurt/Ferah/main/scripts/install.sh | zsh
 ```
 
-To look around first, run `./scripts/dene.sh`. It opens Ferah with fake files, so your own are safe.
+Needs macOS 26. If macOS blocks the downloaded app on first launch, go to **System Settings > Privacy & Security** and click **Open Anyway**. The terminal install does not show this warning.
+
+You can also [build it yourself or try it with fake files](CONTRIBUTING.md).
 
 ## What it clears
 

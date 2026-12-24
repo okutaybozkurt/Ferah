@@ -2,6 +2,19 @@
 
 Issues and pull requests are welcome in English or Turkish. Code comments are in Turkish.
 
+## Build and run
+
+You need macOS 26 and Xcode 26.
+
+```bash
+git clone https://github.com/okutaybozkurt/Ferah.git
+cd Ferah
+./scripts/dene.sh   # opens Ferah with fake files, your own are not touched
+./scripts/kur.sh    # builds Ferah and installs it in Applications
+```
+
+## Tests
+
 ```bash
 swift test --package-path FerahCore
 ```
@@ -11,7 +24,8 @@ The tests run in a fake home folder inside the system's temporary folder.
 ```
 FerahCore/   Everything except the interface, with its tests
 App/         Dashboard, menu bar, screens, notifications
-scripts/     kur.sh (install), dene.sh (try with fake files), metinler.sh (sync translations), ikon.swift (draws the icon)
+scripts/     install.sh (download and install), kur.sh (build and install), dene.sh (try with fake files),
+             metinler.sh (sync translations), paketle.sh (release packages), ikon.swift (draws the icon)
 ```
 
 ## Adding a cache
