@@ -6,7 +6,9 @@
 
 Mac'indeki yedi geliştirici önbelleğini temizler. Başka hiçbir şeye dokunmaz.
 
-<a href="docs/tr/launch.mp4?raw=true"><img src="docs/tr/launch-poster.png" width="100%" alt="23 saniyelik tanıtım videosunu izle"></a>
+![Ferah'ın panosu: solda halka olarak disk, sağda önbellek listesi](docs/tr/list.png)
+
+**[▶ Tanıtımı izle](https://okutaybozkurt.github.io/Ferah/tr/)** (23 saniye, sesli)
 
 ## Kurulum
 

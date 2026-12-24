@@ -6,7 +6,9 @@
 
 Clears seven developer caches on your Mac. Touches nothing else.
 
-<a href="docs/launch.mp4?raw=true"><img src="docs/launch-poster.png" width="100%" alt="Watch the 23-second launch video"></a>
+![Ferah's dashboard: the disk as a ring on the left, the list of caches on the right](docs/list.png)
+
+**[▶ Watch the intro](https://okutaybozkurt.github.io/Ferah/)** (23 seconds, with sound)
 
 ## Install
 
