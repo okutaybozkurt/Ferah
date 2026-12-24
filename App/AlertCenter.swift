@@ -44,17 +44,19 @@ final class AlertCenter: NSObject {
         AlertPolicy.isWorthScanning(free: free, lastAlert: lastAlert, settings: settings)
     }
 
-    func alertIfNeeded(free: Int64, cleanable: Int64) async {
+    func alertIfNeeded(free: Int64, cleanable: Int64, suggested: Int64) async {
         guard AlertPolicy.shouldAlert(free: free, cleanable: cleanable, lastAlert: lastAlert, settings: settings),
-              await send(free: free, cleanable: cleanable) else { return }
+              await send(free: free, cleanable: cleanable, suggested: suggested) else { return }
         defaults.set(Date.now, forKey: Key.lastAlert)
     }
 
     @discardableResult
-    func send(free: Int64, cleanable: Int64) async -> Bool {
+    func send(free: Int64, cleanable: Int64, suggested: Int64) async -> Bool {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "\(SizeText.string(free)) of free space left")
-        content.body = String(localized: "\(SizeText.string(cleanable)) can be cleaned. You decide what gets deleted.")
+        content.body = suggested >= SizeText.gigabyte
+            ? String(localized: "\(SizeText.string(cleanable)) can be cleaned, and you probably don't need \(SizeText.string(suggested)) of it any more.")
+            : String(localized: "\(SizeText.string(cleanable)) can be cleaned. You decide what gets deleted.")
         content.sound = .default
         do {
             try await UNUserNotificationCenter.current()

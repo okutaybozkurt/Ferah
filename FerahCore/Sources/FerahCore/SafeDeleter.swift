@@ -58,13 +58,36 @@ public struct SafeDeleter: Sendable {
         var report = DeletionReport()
         let device: dev_t
         let approved: Measurement
-        /// Birkaç adı olan dosyanın bir adı silinince değişiklik tarihi yenilenir. Bunu biz yaptık, araç değil.
-        var relinked = Set<ino_t>()
+        /// Silebilmek için yazma izni verdiğimiz klasörlerin eski izni; klasör kalırsa geri konur.
+        var unlocked: [ino_t: mode_t] = [:]
+        /// Birkaç adı olan dosyanın bir adını silmek değişiklik anını yeniler. Bizim yol açtığımız yeni an burada durur;
+        /// dosya ondan sonra bir daha değişirse yine onaylanmamış sayılır.
+        var relinked: [ino_t: Int64] = [:]
         var nextCheck: ContinuousClock.Instant
         var isStopped = false
     }
 
+    /// İç içe klasörler özyinelemeyle silinir ve arka plan kuyruklarının yığını (512 KB) derin ağaçlarda taşar.
+    /// Yol en çok 1024 karakter, yani en çok yaklaşık 500 kat olabilir; ayrı iş parçacığının 32 MB'ı hepsine rahat yeter.
     public func delete(_ scanned: ScannedFolder) throws(DeletionError) -> DeletionReport {
+        let outcome = Outcome()
+        let isDone = DispatchSemaphore(value: 0)
+        let thread = Thread {
+            do throws(DeletionError) {
+                outcome.value = .success(try deleteOnThisThread(scanned))
+            } catch {
+                outcome.value = .failure(error)
+            }
+            isDone.signal()
+        }
+        thread.stackSize = 32 << 20
+        thread.qualityOfService = .userInitiated
+        thread.start()
+        isDone.wait()
+        return try outcome.value!.get()
+    }
+
+    private func deleteOnThisThread(_ scanned: ScannedFolder) throws(DeletionError) -> DeletionReport {
         let target = scanned.target
         #if DEBUG
         guard home.isTemporary else { throw .developmentBuild }
@@ -98,18 +121,23 @@ public struct SafeDeleter: Sendable {
         // Klasör gerçekten boşalmadan "silindi" denmez.
         guard run.report.failures == 0 else { return run.report }
         guard removesFolder else {
-            if (try? DirectoryListing.entries(of: folder.fd))?.contains(where: target.covers) != false {
+            if (try? DirectoryListing.entries(of: folder.fd))?.contains(where: { target.covers($0, folder.type(of: $0)) }) != false {
                 run.report.fail(name, String(localized: "new files appeared during deletion"))
             }
             return run.report
         }
         guard isInPlace(folder, at: real), parent.identity(of: name) == scanned.identity else {
+            relock(folder, run: run)
             run.report.fail(name, String(localized: "the folder was moved during deletion"))
             return run.report
         }
         // Üst klasör seçilmedi; izinleri değiştirilmez.
-        remove(name, from: parent, at: nil, isFolder: true, run: &run)
+        if !remove(name, from: parent, at: nil, isFolder: true, run: &run) { relock(folder, run: run) }
         return run.report
+    }
+
+    private final class Outcome: @unchecked Sendable {
+        var value: Result<DeletionReport, DeletionError>?
     }
 
     /// Her iç içe klasör bir dosya tanıtıcısı tutar; menü uygulamalarının varsayılan sınırı (256) derin ağaçlara yetmez.
@@ -144,27 +172,32 @@ public struct SafeDeleter: Sendable {
     }
 
     /// `unlocks`: salt okunur klasöre silebilmek için yazma izni verilebilir mi? Yalnızca kendisi de silinecekse.
-    /// `covers`: bu klasörün içindeki hangi adlar silinebilir?
+    /// `covers`: bu klasörün içindekilerden hangileri silinebilir?
     private func empty(
-        _ folder: DirectoryHandle, at path: String, unlocks: Bool, covers: (String) -> Bool = { _ in true }, run: inout Run
+        _ folder: DirectoryHandle, at path: String, unlocks: Bool, covers: (String, EntryType) -> Bool = { _, _ in true },
+        parent: ino_t? = nil, run: inout Run
     ) {
         let fd = folder.fd
+        let failuresAtStart = run.report.failures
+        defer { if run.report.failures > failuresAtStart { relock(folder, run: run) } }
         let folderName = (path as NSString).lastPathComponent
         // Klasörün içine bağlanmış başka bir disk varsa ona girilmez.
-        guard let info = folder.status(), info.st_dev == run.device else {
+        guard let own = folder.status(), own.st_dev == run.device else {
             run.report.fail(folderName, errno: EXDEV)
             return
         }
-        // Kullanıcı onay ekranındaki ölçümü onayladı; sonradan taşınan veya o sırada okunamayan klasör ona dahil değil.
-        guard run.approved.folders.contains(info.st_ino) else {
-            run.report.fail(folderName, String(localized: "wasn't there when you confirmed"))
+        // Kullanıcı onay ekranındaki ölçümü onayladı; sonradan gelen, taşınan, adı veya izni değişen
+        // ya da o sırada okunamayan klasör ona dahil değil.
+        guard let stamp = run.approved.folders[own.st_ino], stamp.mode == own.st_mode,
+              parent == nil || stamp.name == folderName && stamp.parent == parent else {
+            run.report.fail(folderName, String(localized: "added or changed after you confirmed"))
             return
         }
         guard let names = try? DirectoryListing.entries(of: fd) else {
             run.report.fail(path, String(localized: "the folder couldn't be read"))
             return
         }
-        for name in names where covers(name) {
+        for name in names where covers(name, .unknown) || name == ".DS_Store" {
             if isInterrupted(&run) { return }
             willRemove?(name)
             guard isInPlace(folder, at: path) else {
@@ -176,18 +209,17 @@ public struct SafeDeleter: Sendable {
                 if errno != ENOENT { run.report.fail(name, errno: errno) }
                 continue
             }
-            guard info.st_mode & S_IFMT == S_IFDIR else {
+            guard covers(name, info.type) else { continue }
+            guard info.type == .folder else {
                 // Sonradan gelen veya değişen dosya da onaylanan ölçüme dahil değil.
                 // .DS_Store'u Finder klasöre bakınca kendisi yazar, içinde veri yoktur.
-                guard info.changedAt <= run.approved.startedAt || run.relinked.contains(info.st_ino) || name == ".DS_Store" else {
+                let approved = run.relinked[info.st_ino] ?? run.approved.files[info.st_ino]
+                guard approved == info.changedAt || info.type == .file && name == ".DS_Store" else {
                     run.report.fail(name, String(localized: "added or changed after you confirmed"))
                     continue
                 }
-                if info.st_nlink > 1 { run.relinked.insert(info.st_ino) }
                 // Sembolik bağlantı da buraya düşer: bağlantının kendisi silinir, gösterdiği yer değil.
-                if remove(name, from: folder, at: unlocks ? path : nil, isFolder: false, run: &run), info.st_nlink == 1 {
-                    run.report.removedBytes += Int64(info.st_blocks) * 512
-                }
+                removeFile(name, info, isApproved: approved == info.changedAt, from: folder, at: unlocks ? path : nil, run: &run)
                 continue
             }
             // Okunamayan klasörün boyutu da gösterilememiştir; izin değiştirip silmek yerine bildirilir.
@@ -199,17 +231,45 @@ public struct SafeDeleter: Sendable {
             let child = DirectoryHandle(childFD)
             let failuresBefore = run.report.failures
             let childPath = path + "/" + name
-            empty(child, at: childPath, unlocks: true, run: &run)
+            empty(child, at: childPath, unlocks: true, parent: own.st_ino, run: &run)
             didEmpty?(childPath)
             if run.report.failures == failuresBefore {
                 // Alt ağaç silinirken geçen sürede üst klasörlerden biri taşınmış olabilir.
                 guard isInPlace(child, at: childPath) else {
+                    relock(child, run: run)
                     run.report.fail(childPath, String(localized: "the folder was moved during deletion"))
                     return
                 }
-                remove(name, from: folder, at: unlocks ? path : nil, isFolder: true, run: &run)
+                if !remove(name, from: folder, at: unlocks ? path : nil, isFolder: true, run: &run) { relock(child, run: run) }
             }
         }
+    }
+
+    private func removeFile(
+        _ name: String, _ info: stat, isApproved: Bool, from folder: DirectoryHandle, at path: String?, run: inout Run
+    ) {
+        guard info.st_nlink > 1, info.type == .file else {
+            if remove(name, from: folder, at: path, isFolder: false, run: &run) {
+                run.report.removedBytes += Int64(info.st_blocks) * 512
+            }
+            return
+        }
+        // Dosyanın öbür adı da bu önbellekteyse sırası gelince tanınabilsin. Açılamayan dosyanın öbür adı silinmeden kalır.
+        let file = DirectoryHandle(openat(folder.fd, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC))
+        guard remove(name, from: folder, at: path, isFolder: false, run: &run), let after = file.status(),
+              FolderIdentity(after) == FolderIdentity(info), after.st_size == info.st_size,
+              after.st_mtimespec.tv_sec == info.st_mtimespec.tv_sec, after.st_mtimespec.tv_nsec == info.st_mtimespec.tv_nsec
+        else { return }
+        // .DS_Store ayrıcalığıyla silinen dosyanın öbür adı bundan yararlanamaz.
+        if isApproved { run.relinked[info.st_ino] = after.changedAt }
+        // Son adı da gittiyse yeri şimdi açılmıştır.
+        if after.st_nlink == 0 { run.report.removedBytes += Int64(info.st_blocks) * 512 }
+    }
+
+    /// Silinemeyip yerinde kalan klasörün iznini eski haline getirir.
+    private func relock(_ folder: DirectoryHandle, run: Run) {
+        guard let info = folder.status(), let mode = run.unlocked[info.st_ino] else { return }
+        fchmod(folder.fd, mode)
     }
 
     /// `path` verilirse, klasör hâlâ oradaysa salt okunur olduğunda yazma izni verip bir kez daha dener.
@@ -220,8 +280,9 @@ public struct SafeDeleter: Sendable {
         let flags = isFolder ? AT_REMOVEDIR : 0
         var code = unlinkat(folder.fd, name, flags) == 0 ? 0 : errno
         // Paket araçları bazı klasörleri salt okunur bırakır.
-        if code == EACCES, let path, isInPlace(folder, at: path), fchmod(folder.fd, 0o700) == 0, isInPlace(folder, at: path) {
-            code = unlinkat(folder.fd, name, flags) == 0 ? 0 : errno
+        if code == EACCES, let path, let info = folder.status(), isInPlace(folder, at: path), fchmod(folder.fd, 0o700) == 0 {
+            run.unlocked[info.st_ino] = run.unlocked[info.st_ino] ?? info.st_mode & 0o7777
+            if isInPlace(folder, at: path) { code = unlinkat(folder.fd, name, flags) == 0 ? 0 : errno }
         }
         switch code {
         case 0:

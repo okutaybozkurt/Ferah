@@ -28,7 +28,9 @@ struct SettingsScreen: View {
                         }
                     } else if alerts.settings.isEnabled {
                         Button("Send a Test Notification") {
-                            Task { await alerts.send(free: model.disk?.free ?? 0, cleanable: model.cleanable) }
+                            Task { await alerts.send(
+                                free: model.disk?.free ?? 0, cleanable: model.cleanable, suggested: model.suggestion.bytes
+                            ) }
                         }
                     }
                 }
@@ -50,6 +52,16 @@ struct SettingsScreen: View {
                     if model.login.failed {
                         Notice(text: "Couldn't change this setting. Is Ferah in your Applications folder?", symbol: "exclamationmark.triangle")
                     }
+                }
+                Divider()
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")")
+                        Spacer()
+                        Link("See the latest version", destination: URL(string: "https://github.com/okutaybozkurt/Ferah/releases/latest")!)
+                    }
+                    Text("Ferah never goes online, so it can't tell you about new versions. The link opens in your browser.")
+                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
         } footer: {

@@ -19,6 +19,8 @@ public struct CleanupResult: Sendable, Equatable {
         public let outcome: PartOutcome
         /// Bizim sildiğimiz dosyaların kapladığı alan; taramadaki boyut değil.
         public let cleanedBytes: Int64
+        /// İçinden en az bir şey silinen klasörler; atlananlar burada yoktur.
+        public let cleaned: [DeletionTarget]
         public var id: String { part.id }
     }
 
@@ -81,9 +83,22 @@ public struct CleanupEngine: Sendable {
     /// Onaydan hemen önce boyutları yeniden ölçer ve açık uygulamaları denetler.
     /// Bu arada tamamen kaybolan parça listeden düşer.
     public func review(_ parts: [CachePart]) -> [ReviewedPart] {
-        parts.compactMap { $0.remeasured(in: home) }.map { part in
+        let scanner = Scanner(home: home)
+        // Yalnızca seçilen klasör değil bütün tür taranır: "daha yenisi var" ve "projesi yok" bilgileri de tazelenmeli.
+        let rows = Dictionary(uniqueKeysWithValues: Set(parts.flatMap(\.targets).map(\.kind)).map { ($0, scanner.scan($0)) })
+        return parts.compactMap { part in part.targets.first.flatMap { rows[$0.kind] }.flatMap { part.refreshed(from: $0, in: home) } }.map { part in
             let blockers = part.targets.first.flatMap { try? self.blockers(for: $0.kind, targets: part.targets) }
             return ReviewedPart(part: part, blockers: blockers ?? [], checkFailed: blockers == nil)
+        }
+    }
+
+    /// "Yeniden denetle": yalnızca bekleyenleri yeniden ölçer. Hazır olanların ölçümü ilk onaydaki gibi kalır,
+    /// yoksa ekran açıkken içlerine giren bir dosya da onaylanmış sayılırdı.
+    public func recheck(_ items: [ReviewedPart]) -> [ReviewedPart] {
+        items.flatMap { item -> [ReviewedPart] in
+            guard item.canClean, let kind = item.part.targets.first?.kind else { return review([item.part]) }
+            let blockers = try? self.blockers(for: kind, targets: item.part.targets)
+            return [ReviewedPart(part: item.part, blockers: blockers ?? [], checkFailed: blockers == nil)]
         }
     }
 
@@ -98,8 +113,7 @@ public struct CleanupEngine: Sendable {
             await onProgress(index)
             items.append(await withCheckedContinuation { continuation in
                 Self.queue.async {
-                    let (outcome, bytes) = clean(part)
-                    continuation.resume(returning: .init(part: part, outcome: outcome, cleanedBytes: bytes))
+                    continuation.resume(returning: clean(part))
                 }
             })
         }
@@ -110,24 +124,26 @@ public struct CleanupEngine: Sendable {
         return CleanupResult(items: items, freeBefore: before?.free, freeAfter: after?.free)
     }
 
-    private func clean(_ part: CachePart) -> (PartOutcome, Int64) {
-        guard part.isSelectable else { return (.refused(.path(.noAccess)), 0) }
+    private func clean(_ part: CachePart) -> CleanupResult.Item {
         var bytes: Int64 = 0
-        var hasDeleted = false
+        var cleaned: [DeletionTarget] = []
         var hasFailed = false
         var reason: String?
+        func item(_ outcome: PartOutcome) -> CleanupResult.Item {
+            .init(part: part, outcome: outcome, cleanedBytes: bytes, cleaned: cleaned)
+        }
+        /// Yarıda kalınca: daha önce bir şey silindiyse sonuç "bir kısmı silindi"dir.
+        func stopped(_ outcome: PartOutcome, _ reason: String) -> CleanupResult.Item {
+            item(cleaned.isEmpty ? outcome : .partial(reason: reason))
+        }
 
+        guard part.isSelectable else { return item(.refused(.path(.noAccess))) }
         for folder in part.folders {
             // Araç, onaydan sonra veya bir önceki klasör silinirken açılmış olabilir.
-            let blockers: [Blocker]
-            do {
-                blockers = try self.blockers(for: folder.target.kind, targets: [folder.target])
-            } catch {
-                return hasDeleted ? (.partial(reason: Self.checkFailedReason), bytes) : (.checkFailed, 0)
+            guard let blockers = try? self.blockers(for: folder.target.kind, targets: [folder.target]) else {
+                return stopped(.checkFailed, Self.checkFailedReason)
             }
-            guard blockers.isEmpty else {
-                return hasDeleted ? (.partial(reason: Self.openedReason(blockers[0])), bytes) : (.blocked(blockers), 0)
-            }
+            if let first = blockers.first { return stopped(.blocked(blockers), Self.openedReason(first)) }
             do {
                 var deleter = SafeDeleter(home: home)
                 deleter.checkInterval = checkInterval
@@ -140,17 +156,17 @@ public struct CleanupEngine: Sendable {
                 }
                 let report = try deleter.delete(folder)
                 bytes += report.removedBytes
-                hasDeleted = hasDeleted || report.removed > 0
+                if report.removed > 0 { cleaned.append(folder.target) }
                 hasFailed = hasFailed || report.failures > 0
                 reason = reason ?? report.firstFailure
             } catch .path(.missing) {
                 continue
             } catch {
-                return hasDeleted ? (.partial(reason: String(localized: "the folder changed, so it was left alone")), bytes) : (.refused(error), 0)
+                return stopped(.refused(error), String(localized: "the folder changed, so it was left alone"))
             }
         }
-        if hasFailed { return (hasDeleted ? .partial(reason: reason) : .failed(reason: reason), bytes) }
-        return (hasDeleted ? .cleaned : .alreadyGone, bytes)
+        if hasFailed { return item(cleaned.isEmpty ? .failed(reason: reason) : .partial(reason: reason)) }
+        return item(cleaned.isEmpty ? .alreadyGone : .cleaned)
     }
 
     private static var checkFailedReason: String { String(localized: "couldn't check for open apps") }

@@ -29,10 +29,32 @@ public enum CacheKind: String, CaseIterable, Sendable, Hashable {
                 nameRule: .init(pattern: "[^/]+-[a-z]{28}", shared: [
                     "ModuleCache.noindex", "SDKStatCaches.noindex", "CompilationCache.noindex", "SymbolCache.noindex",
                 ]),
+                contents: [
+                    .init(
+                        folders: [
+                            "Build", "ModuleCache.noindex", "SDKStatCaches.noindex", "CompilationCache.noindex", "SymbolCache.noindex",
+                            "info.plist", ".DS_Store",
+                        ],
+                        name: String(localized: "Build files"), afterwards: String(localized: "Made again on your next build, which will be slow")
+                    ),
+                    .init(
+                        folders: ["Index.noindex", "Index"],
+                        name: String(localized: "Search index"), afterwards: String(localized: "Made again when you open the project")
+                    ),
+                    .init(
+                        folders: ["SourcePackages"],
+                        name: String(localized: "Swift packages"), afterwards: String(localized: "Downloads again on your next build, without any changes you made")
+                    ),
+                    .init(
+                        folders: ["Logs"], comesBack: false,
+                        name: String(localized: "Old build logs and test reports"), afterwards: String(localized: "Doesn't come back")
+                    ),
+                    .init(comesBack: false, name: String(localized: "Other files"), afterwards: String(localized: "May not come back")),
+                ],
                 symbol: "hammer",
                 explanation: String(localized: "Intermediate files Xcode keeps to open your projects faster."),
                 removes: String(localized: "Build intermediates, downloaded Swift packages, the search index, old build logs and test reports."),
-                keeps: String(localized: "Your source code, project settings and the archives you sent to the App Store."),
+                keeps: String(localized: "The source code in your project folder, your project settings and the archives you sent to the App Store."),
                 afterwards: String(localized: "Comes back when you build again. The first build is slow and downloads Swift packages again. Old logs and test reports don't come back."),
                 blockers: [.xcode]
             )
@@ -46,6 +68,7 @@ public enum CacheKind: String, CaseIterable, Sendable, Hashable {
                     pattern: #"([A-Za-z]+[0-9]+,[0-9]+ )?[0-9]+(\.[0-9]+)* \([0-9]+[A-Z][0-9]+[a-z]?\)( arm64[a-z]*)?"#,
                     marker: "Symbols"
                 ),
+                contents: [.init(name: String(localized: "iPhone system files"), afterwards: String(localized: "Copied again when you connect an iPhone with that version"))],
                 symbol: "iphone",
                 explanation: String(localized: "Files copied when you connect your iPhone to Xcode."),
                 removes: String(localized: "System files copied from your iPhone to Xcode."),
@@ -58,6 +81,7 @@ public enum CacheKind: String, CaseIterable, Sendable, Hashable {
                 name: "Spotify",
                 path: ["Library", "Caches", "com.spotify.client"],
                 layout: .whole,
+                contents: [.init(name: String(localized: "Temporary Spotify files"), afterwards: String(localized: "Comes back as you listen"))],
                 symbol: "music.note",
                 explanation: String(localized: "Temporary copies of the songs you play."),
                 removes: String(localized: "Temporary files that pile up while you listen."),
@@ -70,7 +94,8 @@ public enum CacheKind: String, CaseIterable, Sendable, Hashable {
                 name: "npm",
                 path: [".npm", "_cacache"],
                 layout: .whole,
-                nameRule: .init(pattern: "(content|index)-v[0-9]+|tmp|_lastverified"),
+                nameRule: .init(pattern: "(content|index)-v[0-9]+|tmp", files: "_lastverified"),
+                contents: [.init(name: String(localized: "Downloaded packages"), afterwards: String(localized: "Downloads again when needed"))],
                 symbol: "shippingbox",
                 explanation: String(localized: "Copies of downloaded JavaScript packages."),
                 removes: String(localized: "Copies of the packages npm downloaded."),
@@ -85,9 +110,10 @@ public enum CacheKind: String, CaseIterable, Sendable, Hashable {
                 layout: .whole,
                 // Ortak klasörlerin yanında her Gradle sürümünün kendi klasörü vardır: "8.14", "9.0.0-rc-1".
                 nameRule: .init(pattern: #"""
-                    (modules|jars|journal|transforms|build-cache|files)-[0-9.]+|[0-9]+(\.[0-9]+){1,2}(-(rc|milestone)-[0-9]+)?|\#
-                    keyrings|CACHEDIR\.TAG|gc\.properties|user-id\.txt(\.lock)?
-                    """#),
+                    (modules|jars|journal|transforms|build-cache|files)-[0-9]+(\.[0-9]+)*|\#
+                    [0-9]+(\.[0-9]+){1,2}(-(rc|milestone)-[0-9]+)?|keyrings
+                    """#, files: #"CACHEDIR\.TAG|gc\.properties|user-id\.txt(\.lock)?"#),
+                contents: [.init(name: String(localized: "Downloaded packages"), afterwards: String(localized: "Downloads again when needed"))],
                 symbol: "shippingbox",
                 explanation: String(localized: "Packages downloaded for Android builds."),
                 removes: String(localized: "Downloaded Android packages and build intermediates."),
@@ -100,7 +126,8 @@ public enum CacheKind: String, CaseIterable, Sendable, Hashable {
                 name: "pip",
                 path: ["Library", "Caches", "pip"],
                 layout: .whole,
-                nameRule: .init(pattern: #"http(-v[0-9]+)?|wheels|selfcheck(\.json)?|CACHEDIR\.TAG"#),
+                nameRule: .init(pattern: "http(-v[0-9]+)?|wheels|selfcheck", files: #"selfcheck\.json|CACHEDIR\.TAG"#),
+                contents: [.init(name: String(localized: "Downloaded packages"), afterwards: String(localized: "Downloads again when needed"))],
                 symbol: "shippingbox",
                 explanation: String(localized: "Copies of downloaded Python packages."),
                 removes: String(localized: "Copies of the packages pip downloaded."),
@@ -115,8 +142,9 @@ public enum CacheKind: String, CaseIterable, Sendable, Hashable {
                 layout: .whole,
                 nameRule: .init(pattern: #"""
                     (archive|archive-metadata|binaries|builds|built-wheels|environments|files|flat-index|git|interpreter|\#
-                    osv|python|sdists|simple|wheel-metadata|wheels)-v[0-9]+|CACHEDIR\.TAG|\.gitignore|\.lock|\.tmp[0-9A-Za-z]+
-                    """#),
+                    osv|python|sdists|simple|wheel-metadata|wheels)-v[0-9]+|\.tmp[0-9A-Za-z]+
+                    """#, files: #"CACHEDIR\.TAG|\.gitignore|\.lock|\.tmp[0-9A-Za-z]+"#),
+                contents: [.init(name: String(localized: "Downloaded packages"), afterwards: String(localized: "Downloads again when needed"))],
                 symbol: "shippingbox",
                 explanation: String(localized: "Copies of Python packages downloaded with uv."),
                 removes: String(localized: "Copies of the packages uv downloaded and uvx's temporary tools."),
@@ -136,16 +164,32 @@ public struct CacheDefinition: Sendable {
         case perFolder
     }
 
-    /// Aracın kendi açtıklarını adından tanır. Uymayanı kullanıcı koymuş olabilir, dokunulmaz.
+    /// Silinecek şeylerin bir bölümü ve silinince ne olacağı.
+    public struct Content: Sendable, Hashable {
+        /// Seçilen klasörün doğrudan içindeki adlar. Boşsa kendinden öncekilere uymayan her şey buraya girer.
+        var folders: Set<String> = []
+        /// Araç bunu gerektiğinde kendisi yeniden oluşturur veya indirir mi? Bilinmiyorsa `false`.
+        public var comesBack = true
+        public let name: String
+        public let afterwards: String
+    }
+
+    /// Aracın kendi açtıklarını adından ve türünden tanır. Uymayanı kullanıcı koymuş olabilir, dokunulmaz.
     public struct NameRule: Sendable {
+        /// Klasör adları.
         let pattern: String
+        /// Dosya adları. "CACHEDIR.TAG" adında bir klasörü araç açmaz.
+        var files: String?
         /// Tek bir projeye ait olmayan, aracın ortak klasörleri.
         var shared: Set<String> = []
         /// Ad kullanıcının da verebileceği kadar kısaysa, içinde bulunması gereken klasör.
         var marker: String?
 
-        func accepts(_ name: String) -> Bool {
-            shared.contains(name) || name.range(of: "\\A(?:\(pattern))\\z", options: .regularExpression) != nil
+        func acceptsFolder(_ name: String) -> Bool { shared.contains(name) || Self.matches(name, pattern) }
+        func acceptsFile(_ name: String) -> Bool { files.map { Self.matches(name, $0) } ?? false }
+
+        private static func matches(_ name: String, _ pattern: String) -> Bool {
+            name.range(of: "\\A(?:\(pattern))\\z", options: .regularExpression) != nil
         }
     }
 
@@ -156,6 +200,8 @@ public struct CacheDefinition: Sendable {
     /// `.perFolder` için zorunlu; yoksa hiçbir alt klasör silinemez.
     /// `.whole` için adları aracın kaynağından doğrulanabiliyorsa yazılır.
     public var nameRule: NameRule?
+    /// Sonuncusu, tanınmayanları da kapsasın diye her zaman adsızdır.
+    public let contents: [Content]
     public let symbol: String
     public let explanation: String
     /// Onaydan önce gösterilen üç yanıt: ne gider, ne kalır, sonra ne olur.

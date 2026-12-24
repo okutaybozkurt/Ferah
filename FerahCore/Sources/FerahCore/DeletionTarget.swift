@@ -48,7 +48,7 @@ public struct DeletionTarget: Sendable, Hashable {
         switch (kind.definition.layout, folder) {
         case (.whole, nil):
             break
-        case (.perFolder, let name?) where Self.isPlainName(name) && kind.definition.nameRule?.accepts(name) == true:
+        case (.perFolder, let name?) where Self.isPlainName(name) && kind.definition.nameRule?.acceptsFolder(name) == true:
             break
         default:
             return nil
@@ -78,9 +78,22 @@ public struct DeletionTarget: Sendable, Hashable {
 
     /// Klasörün doğrudan içindeki bu ad aracın kendi açtığı bir şey mi? Değilse ölçülmez ve silinmez, yalnızca adı söylenir.
     /// .DS_Store'u Finder klasöre bakınca kendisi yazar, içinde veri yoktur.
-    func covers(_ name: String) -> Bool {
+    func covers(_ name: String, _ type: EntryType) -> Bool {
         guard folder == nil, let rule = kind.definition.nameRule else { return true }
-        return rule.accepts(name) || name == ".DS_Store"
+        return switch type {
+        case .folder: rule.acceptsFolder(name)
+        case .file: rule.acceptsFile(name) || name == ".DS_Store"
+        case .unknown: rule.acceptsFolder(name) || rule.acceptsFile(name)
+        case .other: false
+        }
+    }
+
+    /// Klasörün doğrudan içindeki bu ad `contents`in hangi bölümüne girer? Yalnızca göstermek içindir, silmeyi etkilemez.
+    func contentIndex(_ name: String) -> Int {
+        let definition = kind.definition
+        // Projelerin ortak klasörünün içi bütünüyle o klasörün bölümündendir.
+        let known = folder.flatMap { definition.nameRule?.shared.contains($0) == true ? $0 : nil } ?? name
+        return definition.contents.firstIndex { $0.folders.contains(known) } ?? definition.contents.count - 1
     }
 
     /// Adının yanında içi de aracın kendi klasörüne benziyor mu?

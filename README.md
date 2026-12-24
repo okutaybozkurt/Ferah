@@ -40,8 +40,9 @@ You can also [build it yourself or try it with fake files](CONTRIBUTING.md).
 
 - **The list is closed.** No setting or download can add another location.
 - **It waits for your tools.** While npm, Gradle or Xcode is using its cache, that cache can't be deleted.
+- **It is honest about the number.** It points out what you probably don't need any more, and says which space will just fill up again.
+- **It tells you first.** For every project you see what goes, what stays and what won't come back.
 - **You decide.** Nothing is preselected, and nothing is deleted automatically.
-- **It tells you first.** You see what goes, what stays and what won't come back.
 - **The result is measured.** You see free space before and after, not an estimate.
 - **It is private.** No network access, no password.
 
@@ -53,6 +54,6 @@ You can also [build it yourself or try it with fake files](CONTRIBUTING.md).
 
 - Deletion is permanent. Files skip the Trash.
 - Your own files or edits inside a tool's cache folders are deleted with them.
-- Ferah is new. An AI model from another vendor reviewed the deletion code five times and never approved it. Its valid findings were fixed or listed, and the latest fixes have not been reviewed. Read [how deletion works and its limits](docs/safety.md).
+- Ferah is new. An AI model from another vendor reviewed the deletion code seven times and never approved it. Its valid findings were fixed or listed, and the latest fixes have not been reviewed. Read [how deletion works and its limits](docs/safety.md).
 
 [Contributing](CONTRIBUTING.md) · [Report a problem](https://github.com/okutaybozkurt/Ferah/issues) · [MIT license](LICENSE)

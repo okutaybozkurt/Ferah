@@ -37,11 +37,13 @@ final class AppModel {
     private(set) var lastScan: Date?
     /// `nil`: boyutlar ve açık uygulamalar henüz denetleniyor.
     private(set) var confirmItems: [ReviewedPart]?
-    private(set) var selection: Set<String> = []
+    private(set) var selection = Selection()
     private var cleaning: [CacheKind: Int64] = [:]
     /// Parçaları açık gösterilen türler; panel kapanıp açılınca korunur.
     var expanded: Set<CacheKind> = []
     private(set) var history: [CleanupRecord]
+    /// Geçmişten düşen eski kayıtlar da bu toplamda kalır.
+    private(set) var totalCleaned: Int64
     /// Yer açılan her temizlikte artar; ekrandaki kutlama bununla başlar.
     private(set) var celebrations = 0
     var showsMenuBarIcon: Bool {
@@ -57,6 +59,7 @@ final class AppModel {
     private enum Key {
         static let menuBar = "menuCubuguSimgesi"
         static let history = "temizlikGecmisi"
+        static let total = "toplamTemizlenen"
     }
     @ObservationIgnored private let home: HomeDirectory?
     @ObservationIgnored private let engine: CleanupEngine?
@@ -68,7 +71,9 @@ final class AppModel {
         self.defaults = defaults
         alerts = AlertCenter(defaults: defaults)
         showsMenuBarIcon = defaults.object(forKey: Key.menuBar) as? Bool ?? true
-        history = CleanupHistory.decode(defaults.data(forKey: Key.history))
+        let history = CleanupHistory.decode(defaults.data(forKey: Key.history))
+        self.history = history
+        totalCleaned = (defaults.object(forKey: Key.total) as? NSNumber)?.int64Value ?? history.reduce(0) { $0 + $1.bytes }
         engine = home.map { CleanupEngine(home: $0) }
         refreshDisk()
     }
@@ -96,7 +101,7 @@ final class AppModel {
         }
     }
     var selectedParts: [CachePart] {
-        visibleRows.flatMap { rows[$0]?.parts ?? [] }.filter { $0.isSelectable && selection.contains($0.id) }
+        visibleRows.flatMap { rows[$0]?.parts ?? [] }.filter { $0.isSelectable && selection.contains($0) }
     }
     /// Halkada vurgulanan pay: onayda ve silerken yalnızca gerçekten silinecek olanlar.
     var highlighted: [CacheKind: Int64] {
@@ -111,6 +116,8 @@ final class AppModel {
     private static func bytes(of parts: [CachePart]) -> [CacheKind: Int64] {
         Dictionary(parts.compactMap { part in part.targets.first.map { ($0.kind, part.size.bytes) } }, uniquingKeysWith: +)
     }
+    var suggestion: Suggestion { Suggestion(rows: order.compactMap { rows[$0] }) }
+    var isSuggestionSelected: Bool { suggestion.parts.allSatisfy { selection.contains($0) } }
     var selectedBytes: Int64 { selectedParts.reduce(0) { $0 + $1.size.bytes } }
 
     // MARK: Tarama
@@ -125,7 +132,7 @@ final class AppModel {
             // Uzun süre sonra temiz başlanır; eski seçim kendiliğinden geri gelmez.
             if !isCleaning, let lastScan, Date.now.timeIntervalSince(lastScan) > 30 * 60 {
                 screen = .list
-                selection = []
+                selection = Selection()
             }
             await scanAll()
         }
@@ -138,7 +145,8 @@ final class AppModel {
     }
 
     private func scanCaches(priority: DispatchQoS.QoSClass) async {
-        guard let home, !isMeasuringCaches, !isCleaning else { return }
+        // Onay ekranı açıkken seçim ve ölçüm değişmez: silinecek olan, ekranda görünendir.
+        guard let home, !isMeasuringCaches, !isCleaning, screen != .confirm else { return }
         isMeasuringCaches = true
         refreshDisk()
         let scanner = Scanner(home: home)
@@ -150,7 +158,7 @@ final class AppModel {
         }
         // Satırlar ölçülürken yer değiştirmesin diye sıralama en sonda bir kez yapılır.
         order = CacheKind.allCases.sorted { (rows[$0]?.size.bytes ?? 0) > (rows[$1]?.size.bytes ?? 0) }
-        selection.formIntersection(rows.values.flatMap(\.parts).filter(\.isSelectable).map(\.id))
+        selection.refresh(rows.values)
         lastScan = .now
         isMeasuringCaches = false
         await refreshOpenTools()
@@ -185,10 +193,14 @@ final class AppModel {
 
     // MARK: Seçim ve temizlik
 
-    func isSelected(_ part: CachePart) -> Bool { selection.contains(part.id) }
+    func isSelected(_ part: CachePart) -> Bool { selection.contains(part) }
 
-    func setSelected(_ part: CachePart, _ isOn: Bool) {
-        if isOn, part.isSelectable { selection.insert(part.id) } else { selection.remove(part.id) }
+    func setSelected(_ part: CachePart, _ isOn: Bool) { selection.set(part, isOn) }
+
+    /// Önerilenleri işaretler ve neyi işaretlediği görülsün diye listede açar. Silmek için yine onay gerekir.
+    func selectSuggestion() {
+        selection.add(suggestion)
+        expanded.formUnion(suggestion.parts.compactMap { $0.targets.first?.kind })
     }
 
     func askForConfirmation() async {
@@ -200,7 +212,17 @@ final class AppModel {
         let chosen = selectedParts
         let items = await Background.run(.userInitiated) { engine.review(chosen) }
         // Vazgeçilip başka seçimle dönüldüyse eski denetimin yanıtı atılır.
-        if screen == .confirm, request == confirmRequest { confirmItems = items }
+        if screen == .confirm, request == confirmRequest { confirmItems = selection.reconcile(items) }
+    }
+
+    /// Bekleyen araçlar kapatıldıktan sonra. Hazır olanlar yeniden ölçülmez.
+    func recheckConfirmation() async {
+        guard let engine, screen == .confirm, let shown = confirmItems else { return }
+        confirmItems = nil
+        confirmRequest += 1
+        let request = confirmRequest
+        let items = await Background.run(.userInitiated) { engine.recheck(shown) }
+        if screen == .confirm, request == confirmRequest { confirmItems = selection.reconcile(items) }
     }
 
     /// Yalnızca onay ekranındaki "Temizle" düğmesi, ekranda gösterdiği listeyle çağırır.
@@ -214,7 +236,7 @@ final class AppModel {
         let result = await engine.clean(parts) { [weak self] index in
             await self?.showProgress(index, of: parts)
         }
-        selection.subtract(parts.map(\.id))
+        for part in parts { selection.set(part, false) }
         refreshDisk()
         remember(result)
         if result.hasGained, result.hasRemoved { celebrations += 1 }
@@ -231,12 +253,18 @@ final class AppModel {
     private func remember(_ result: CleanupResult) {
         guard let record = CleanupRecord(result) else { return }
         history = CleanupHistory.adding(record, to: history)
+        totalCleaned += record.bytes
+        defaults.set(NSNumber(value: totalCleaned), forKey: Key.total)
         if let data = try? JSONEncoder().encode(history) { defaults.set(data, forKey: Key.history) }
     }
 
     /// Kullanıcı silmeden önce klasöre kendi gözüyle bakabilsin.
     func folderURL(_ kind: CacheKind) -> URL? {
         home.map { URL(filePath: $0.path(appending: kind.definition.path)) }
+    }
+
+    func folderURLs(_ part: CachePart) -> [URL] {
+        home.map { home in part.targets.map { URL(filePath: home.path(appending: $0.components)) } } ?? []
     }
 
     /// Soldaki halkadan seçileni listede açar, oraya kaydırır ve kısa süre vurgular.
@@ -271,7 +299,7 @@ final class AppModel {
         if let last = lastBackgroundScan, Date.now.timeIntervalSince(last) < 6 * 60 * 60 { return }
         lastBackgroundScan = .now
         await scanCaches(priority: .utility)
-        await alerts.alertIfNeeded(free: disk.free, cleanable: cleanable)
+        await alerts.alertIfNeeded(free: disk.free, cleanable: cleanable, suggested: suggestion.bytes)
     }
 }
 

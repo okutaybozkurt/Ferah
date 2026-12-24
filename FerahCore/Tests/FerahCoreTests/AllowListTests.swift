@@ -89,9 +89,15 @@ struct AllowListTests {
         ]
         for (kind, names) in own {
             let target = try #require(DeletionTarget(kind: kind))
-            for name in names { #expect(target.covers(name), "\(kind): \(name)") }
-            for name in ["projem", "proje-v2", "wheels-yedek", "kaynak.swift", "8", "8.14 kopyası", "modules-2\n", "\nkeyrings", ".git", ""] {
-                #expect(!target.covers(name), "\(kind): \(name)")
+            for name in names {
+                let isFile = [".TAG", ".lock", ".gitignore", "_lastverified"].contains(where: name.hasSuffix)
+                #expect(target.covers(name, isFile ? .file : .folder), "\(kind): \(name)")
+                // Aynı adda başka türden bir şeyi araç açmamıştır; bağlantı hiçbir zaman kabul edilmez.
+                if !name.hasPrefix(".tmp") { #expect(!target.covers(name, isFile ? .folder : .file), "\(kind): \(name)") }
+                #expect(!target.covers(name, .other), "\(kind): \(name)")
+            }
+            for name in ["projem", "proje-v2", "wheels-yedek", "kaynak.swift", "8", "8.14 kopyası", "modules-2\n", "\nkeyrings", ".git", "", "files-2025..12", "jars-9."] {
+                for type in [EntryType.folder, .file, .unknown] { #expect(!target.covers(name, type), "\(kind): \(name)") }
             }
         }
         // Adları doğrulanamayan tek tür; docs/safety.md'de sınır olarak yazılıdır.

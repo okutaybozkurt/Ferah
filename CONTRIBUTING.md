@@ -30,7 +30,7 @@ scripts/     install.sh (download and install), kur.sh (build and install), dene
 
 ## Adding a cache
 
-1. Add a `case` to `CacheKind` in `Catalog.swift` and fill in the definition the compiler asks for: location, what goes, what stays, what happens next, and which tools must be closed.
+1. Add a `case` to `CacheKind` in `Catalog.swift` and fill in the definition the compiler asks for: location, the names the tool uses, what goes, what stays, what happens next, whether each part comes back, and which tools must be closed.
 2. If the tool is not known yet, add it to `ToolMatcher` in `ProcessInspector.swift`.
 3. Add the location to the `catalogIsExactlyTheAgreedList` test. It exists so the list cannot grow by accident.
 

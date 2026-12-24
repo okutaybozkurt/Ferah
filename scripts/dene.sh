@@ -16,9 +16,10 @@ derived="$ev/Library/Developer/Xcode/DerivedData"
 
 doldur() { mkdir -p "${1:h}"; dd if=/dev/urandom of="$1" bs=1m count="$2" 2>/dev/null; }
 doldur "$ev/Library/Caches/pip/http/paket" 300
-doldur "$ev/.cache/uv/archive/paket" 150
+doldur "$ev/.cache/uv/archive-v0/paket" 150
 doldur "$ev/Library/Caches/com.spotify.client/Data/sarki" 80
 doldur "$derived/Sayac-aaaaaaaaaaaaaaaaaaaaaaaaaaaa/Build/urun" 200
+doldur "$derived/Sayac-aaaaaaaaaaaaaaaaaaaaaaaaaaaa/Logs/Test/rapor" 10
 doldur "$derived/Eski-bbbbbbbbbbbbbbbbbbbbbbbbbbbb/Build/urun" 120
 plutil -create xml1 "$derived/Eski-bbbbbbbbbbbbbbbbbbbbbbbbbbbb/info.plist"
 plutil -insert WorkspacePath -string "$ev/silinmis/Eski.xcodeproj" "$derived/Eski-bbbbbbbbbbbbbbbbbbbbbbbbbbbb/info.plist"

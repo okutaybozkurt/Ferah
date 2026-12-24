@@ -26,7 +26,8 @@ struct ConfirmScreen: View {
                 HStack { ProgressView().controlSize(.small); Text("Checking sizes and open apps").foregroundStyle(.secondary) }
             } else {
                 VStack(alignment: .leading, spacing: 18) {
-                    if !waiting.isEmpty { WaitingSection(items: waiting) { Task { await model.askForConfirmation() } } }
+                    if !ready.isEmpty { LossSummary(parts: ready.map(\.part)) }
+                    if !waiting.isEmpty { WaitingSection(items: waiting) { Task { await model.recheckConfirmation() } } }
                     ForEach(groups(ready), id: \.kind) { group in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(alignment: .firstTextBaseline) {
@@ -34,24 +35,13 @@ struct ConfirmScreen: View {
                                 Spacer()
                                 Text(SizeText.string(group.items.reduce(0) { $0 + $1.part.size.bytes })).fontWeight(.semibold)
                             }
-                            if group.kind.definition.layout == .perFolder {
-                                ForEach(group.items) { item in
-                                    HStack {
-                                        Text(item.part.title).lineLimit(1).truncationMode(.middle)
-                                        Spacer()
-                                        Text(item.part.size.text).foregroundStyle(.secondary)
-                                    }
-                                    .font(.callout)
-                                    if item.part.folderNames != [item.part.title] {
-                                        // Görünen ad ne olursa olsun, silinecek klasörün gerçek adı da yazılır.
-                                        Text(item.part.folderNames.joined(separator: "\n"))
-                                            .font(.caption).foregroundStyle(.secondary)
-                                            .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-                                            .padding(.leading, 12)
-                                    }
-                                }
+                            let hasContents = group.kind.definition.contents.count > 1
+                            ForEach(group.items) { item in
+                                ConfirmedPart(
+                                    model: model, part: item.part, showsName: group.kind.definition.layout == .perFolder, showsContents: hasContents
+                                )
                             }
-                            FactList(definition: group.kind.definition).padding(.top, 2)
+                            FactList(definition: group.kind.definition, showsOnlyKept: hasContents).padding(.top, 2)
                             FolderLink(model: model, kind: group.kind)
                         }
                     }
@@ -83,6 +73,95 @@ struct ConfirmScreen: View {
             .sorted { a, b in
                 a.items.reduce(0) { $0 + $1.part.size.bytes } > b.items.reduce(0) { $0 + $1.part.size.bytes }
             }
+    }
+}
+
+/// "Çok şey kaybeder miyim?" sorusunun yanıtı: seçilenlerin ne kadarı geri gelir, ne kadarı gelmez.
+private struct LossSummary: View {
+    let parts: [CachePart]
+
+    var body: some View {
+        let contents = Dictionary(grouping: parts.flatMap(\.contents), by: \.fate)
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(PartContent.Fate.allCases, id: \.self) { fate in
+                if let contents = contents[fate] { row(fate, contents) }
+            }
+            // Koşulsuz: hangi tür seçilirse seçilsin doğrudur.
+            Text("Anything you added or changed inside these folders yourself is deleted too, and doesn't come back.")
+                .font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+    }
+
+    private func row(_ fate: PartContent.Fate, _ contents: [PartContent]) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            FateIcon(fate: fate)
+            VStack(alignment: .leading, spacing: 1) {
+                Group {
+                    switch fate {
+                    case .returns: Text("Can be made or downloaded again")
+                    case .unneeded: Text("You probably don't need it any more")
+                    case .lost: Text("Doesn't come back")
+                    }
+                }
+                .fontWeight(.medium)
+                Group {
+                    switch fate {
+                    case .returns: Text("Except packages that were taken offline.")
+                    case .unneeded: Text("It comes back only if the old project folder or iOS version does.")
+                    case .lost: Text(Set(contents.map(\.content.name)).sorted().formatted())
+                    }
+                }
+                .font(.caption).foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Text(contents.reduce(FolderSize()) { $0 + $1.size }.text).fontWeight(.semibold)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct ConfirmedPart: View {
+    let model: AppModel
+    let part: CachePart
+    let showsName: Bool
+    let showsContents: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if showsName {
+                HStack {
+                    Text(part.title).fontWeight(showsContents ? .medium : .regular).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Text(part.size.text).foregroundStyle(.secondary)
+                }
+                .font(.callout)
+                HStack(alignment: .firstTextBaseline) {
+                    if part.folderNames != [part.title] {
+                        // Görünen ad ne olursa olsun, silinecek klasörün gerçek adı da yazılır.
+                        Text(part.folderNames.joined(separator: "\n"))
+                            .font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                    } else if let advice = part.advice() {
+                        AdviceText(advice: advice).font(.caption)
+                    }
+                    Spacer()
+                    FinderButton(urls: model.folderURLs(part))
+                }
+                if let project = part.projectPath, !part.isOrphan {
+                    Text("Your project folder isn't touched: \(project)")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if !showsName || part.folderNames != [part.title], let advice = part.advice() {
+                AdviceText(advice: advice).font(.caption)
+            }
+            if showsContents { ContentList(part: part).padding(.top, 4) }
+        }
+        .padding(.bottom, showsContents ? 8 : 0)
     }
 }
 

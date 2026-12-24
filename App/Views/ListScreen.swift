@@ -31,6 +31,7 @@ struct ListScreen: View {
                         description: Text("All known caches are empty.")
                     )
                 }
+                if model.hasScanned { SuggestionCard(model: model) }
                 ForEach(model.visibleRows, id: \.self) { kind in
                     CacheRowView(model: model, kind: kind)
                         .place(.cache(kind), spotlight: model.spotlight)
@@ -138,6 +139,49 @@ private struct DiskBar: View {
     }
 }
 
+/// "Hangisini silmeliyim?" sorusunun yanıtı. Yalnızca işaretler; silmek için yine onay gerekir.
+private struct SuggestionCard: View {
+    let model: AppModel
+
+    var body: some View {
+        let suggestion = model.suggestion
+        // Birkaç megabaytlık öneri dikkat dağıtır.
+        if suggestion.bytes >= 100 << 20 {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("You probably don't need \(SizeText.string(suggestion.bytes)) of this").fontWeight(.semibold)
+                    Spacer()
+                    if model.isSuggestionSelected {
+                        Label("All selected", systemImage: "checkmark").foregroundStyle(.secondary)
+                    } else {
+                        Button("Select") { withAnimation(.smooth(duration: 0.3)) { model.selectSuggestion() } }
+                    }
+                }
+                ForEach(suggestion.groups) { group in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(title(group.advice))
+                        Spacer()
+                        Text(SizeText.string(group.bytes))
+                    }
+                    .font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            .monospacedDigit()
+            .padding(12)
+            .background(.tint.opacity(0.1), in: .rect(cornerRadius: 10))
+        }
+    }
+
+    private func title(_ advice: CleaningAdvice) -> LocalizedStringKey {
+        switch advice {
+        case .leftover: "Project folders that are no longer there"
+        case .superseded: "Older iOS versions of the same model"
+        case .unused: "Projects not opened for over a month"
+        case .inUse: ""
+        }
+    }
+}
+
 private struct CacheRowView: View {
     let model: AppModel
     let kind: CacheKind
@@ -168,7 +212,7 @@ private struct CacheRowView: View {
                 .padding(.leading, 57)
                 if isExpanded {
                     VStack(alignment: .leading, spacing: 10) {
-                        if parts.count > 1 { ForEach(parts) { PartRow(part: $0, isOn: binding($0)) } }
+                        if kind.definition.layout == .perFolder { ForEach(parts) { PartRow(model: model, part: $0, isOn: binding($0)) } }
                         FactList(definition: kind.definition)
                         FolderLink(model: model, kind: kind)
                     }
@@ -191,7 +235,7 @@ private struct CacheRowView: View {
                     }
                 }
                 if let orphaned = row?.orphanedBytes, orphaned > 0 {
-                    Text("\(SizeText.string(orphaned)) left over from projects that no longer exist").foregroundStyle(.green)
+                    Text("\(SizeText.string(orphaned)) from project folders that are no longer there").foregroundStyle(.green)
                 }
                 if let unknown = row?.unrecognized, !unknown.isEmpty {
                     Text("Not recognized, so it stays: \(unknown.formatted())")
@@ -229,10 +273,26 @@ private struct CacheRowView: View {
 }
 
 private struct PartRow: View {
+    let model: AppModel
     let part: CachePart
     @Binding var isOn: Bool
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            toggle
+            if isOn {
+                VStack(alignment: .leading, spacing: 8) {
+                    if part.contents.count > 1 { ContentList(part: part) }
+                    FinderButton(urls: model.folderURLs(part))
+                }
+                .padding(.leading, 25).padding(.bottom, 8)
+                .transition(.opacity)
+            }
+        }
+        .animation(.smooth(duration: 0.25), value: isOn)
+    }
+
+    private var toggle: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline) {
@@ -240,14 +300,15 @@ private struct PartRow: View {
                     Spacer()
                     Text(part.size.text).monospacedDigit()
                 }
-                if part.isOrphan {
-                    Text("Its project is no longer on this disk").font(.caption).foregroundStyle(.green)
-                } else if let detail = part.detail {
+                let advice = part.advice()
+                if let detail = part.detail, !part.isOrphan {
                     Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }
                 if let activity = part.lastActivity {
                     Text(activity.text).font(.caption).foregroundStyle(.secondary)
                 }
+                // Silmeye uygun olan seçmeden önce, uygun olmayan seçilince söylenir.
+                if let advice, advice != .inUse || isOn { AdviceText(advice: advice).font(.caption) }
             }
             .padding(.leading, 4)
             .contentShape(.rect)

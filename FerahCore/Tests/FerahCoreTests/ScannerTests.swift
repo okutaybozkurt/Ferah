@@ -178,15 +178,170 @@ struct ScannerTests {
         fake.file("\(derived)/SDKStatCaches.noindex/x")
         fake.link("\(derived)/Baglanti-\(suffix)", to: fake.path("Desktop/canli"))
 
+        fake.file("\(derived)/notlar.txt")
+        fake.file("\(derived)/.DS_Store")
+
         let row = fake.scan(.xcodeBuilds)
+        #expect(row.unrecognized == ["Baglanti-\(suffix)", "notlar.txt"])
         #expect(row.parts.prefix(3).map(\.title) == ["canli", "Eski", "Sayac"])
         #expect(Set(row.parts.dropFirst(3).map(\.title)) == ["Shared build files", "Builds without a name"])
         #expect(row.parts.map(\.isOrphan) == [false, true, false, false, false])
         guard case .used(let used)? = row.parts.first?.lastActivity else { Issue.record("tarih yok"); return }
         #expect(abs(used.timeIntervalSince(date)) < 2)
-        #expect(row.parts.first { $0.id == "ortak" }?.targets.count == 2)
-        #expect(row.parts.first { $0.id == "adsiz" }?.targets.count == 2)
+        #expect(row.parts.first { $0.title == "Shared build files" }?.targets.count == 2)
+        #expect(row.parts.first { $0.title == "Builds without a name" }?.targets.count == 2)
         #expect(row.size.bytes == row.parts.reduce(0) { $0 + $1.size.bytes })
+    }
+
+    @Test("Projenin içinde ne olduğu ve neyin geri gelmeyeceği doğru gösterilir")
+    func listsContents() throws {
+        let folder = "\(derived)/Sayac-\(String(repeating: "a", count: 28))"
+        fake.file("\(folder)/Build/Intermediates.noindex/a", bytes: 900_000)
+        fake.file("\(folder)/Build/Products/Logs/b", bytes: 200_000)
+        fake.file("\(folder)/Index.noindex/c", bytes: 300_000)
+        fake.file("\(folder)/SourcePackages/d", bytes: 200_000)
+        fake.file("\(folder)/Logs/Test/rapor.xcresult/e", bytes: 100_000)
+        fake.file("\(folder)/notlarim.txt", bytes: 5000)
+        fake.folder("\(folder)/Bos")
+        fake.file("\(derived)/ModuleCache.noindex/Logs/x", bytes: 50_000)
+
+        let row = fake.scan(.xcodeBuilds)
+        let contents = try #require(row.parts.first { $0.title == "Sayac" }).contents
+        #expect(contents.map(\.content.name) == [
+            "Build files", "Search index", "Swift packages", "Old build logs and test reports", "Other files",
+        ])
+        // Tanınmayan bir şey için "geri gelir" denmez.
+        #expect(contents.map(\.content.comesBack) == [true, true, true, false, false])
+        #expect(contents.map(\.size.files) == [2, 1, 1, 1, 1])
+        #expect(contents[1].size.bytes == du(fake.path("\(folder)/Index.noindex")))
+        #expect(contents[3].size.bytes == du(fake.path("\(folder)/Logs")))
+        #expect(contents.reduce(0) { $0 + $1.size.bytes } == row.parts.first { $0.title == "Sayac" }?.size.bytes)
+        #expect(row.parts.first { $0.title == "Shared build files" }?.contents.map(\.content.name) == ["Build files"])
+    }
+
+    @Test("Her türde bölümlerin toplamı parçanın boyutudur ve açıkta dosya kalmaz")
+    func contentsAddUp() {
+        let samples: [CacheKind: String] = [
+            .xcodeBuilds: "App-\(String(repeating: "a", count: 28))", .deviceSupport: "17.2 (21C62)", .spotify: "Data",
+            .npm: "content-v2", .gradle: "modules-2", .pip: "http-v2", .uv: "archive-v0",
+        ]
+        for (kind, name) in samples {
+            let base = kind.definition.path.joined(separator: "/") + "/" + name
+            fake.file("\(base)/Symbols/a", bytes: 70_000)
+            fake.file("\(base)/b", bytes: 30_000)
+            let parts = fake.scan(kind).parts
+            #expect(parts.count == 1)
+            for part in parts {
+                #expect(part.contents.reduce(0) { $0 + $1.size.files } == part.size.files, "\(kind)")
+                #expect(part.contents.reduce(0) { $0 + $1.size.bytes } == part.size.bytes, "\(kind)")
+            }
+            // Son bölüm adsızdır: listede olmayan bir ad da bir yere düşer.
+            #expect(kind.definition.contents.last?.folders.isEmpty == true)
+        }
+    }
+
+    @Test("Okunamayan bölümün boyutu tammış gibi gösterilmez")
+    func unreadableContentIsMarked() throws {
+        let folder = "\(derived)/Sayac-\(String(repeating: "a", count: 28))"
+        fake.file("\(folder)/Build/a")
+        fake.file("\(folder)/Logs/Test/b")
+        fake.chmod("\(folder)/Logs/Test", 0)
+        let contents = try #require(fake.scan(.xcodeBuilds).parts.first).contents
+        #expect(contents.map(\.size.unreadable) == [0, 1])
+    }
+
+    @Test("Öneri yalnızca bilinen tarihe dayanır")
+    func advises() throws {
+        func part(_ activity: LastActivity?, isOrphan: Bool = false) -> CachePart {
+            CachePart(id: "x", title: "x", detail: nil, folders: [], lastActivity: activity, isOrphan: isOrphan)
+        }
+        let now = Date.now
+        func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * 86_400) }
+        #expect(part(.used(ago(0))).advice(now: now) == .inUse)
+        #expect(part(.changed(ago(6))).advice(now: now) == .inUse)
+        #expect(part(.used(ago(8))).advice(now: now) == nil)
+        #expect(part(.used(ago(31))).advice(now: now) == .unused)
+        // Eski dosya tarihi "kullanılmıyor" demek değildir.
+        #expect(part(.changed(ago(400))).advice(now: now) == nil)
+        #expect(part(nil).advice(now: now) == nil)
+        #expect(part(.used(ago(0)), isOrphan: true).advice(now: now) == .leftover)
+        // Eski iOS sürümü son günlerde kullanıldıysa hâlâ gerekiyordur.
+        var old = part(.changed(ago(3)))
+        old.isSuperseded = true
+        #expect(old.advice(now: now) == .inUse)
+        old = part(.changed(ago(10)))
+        old.isSuperseded = true
+        #expect(old.advice(now: now) == .superseded)
+    }
+
+    @Test("Aynı cihazın eski iOS sürümü ayırt edilir, emin olunamayan işaretlenmez")
+    func findsSupersededVersions() {
+        let base = "Library/Developer/Xcode/iOS DeviceSupport"
+        for folder in [
+            "iPhone18,3 27.2.1 (24B156)", "iPhone18,3 27.2 (24B80)", "iPhone18,3 9.3 (13E233)", "iPhone18,3 27.2.1 (24B5099a)",
+            "iPad16,3 26.0 (23A341)", "17.2 (21C62)", "iPhone15,2 27.0 (24A335) arm64e", "iPhone15,2 26.1 (23B85)",
+        ] { fake.file("\(base)/\(folder)/Symbols/a") }
+        // Yenisi okunamıyorsa eskisi "gereksiz" sayılmaz.
+        fake.file("\(base)/iPhone12,1 18.0 (22A1)/Symbols/a")
+        fake.file("\(base)/iPhone12,1 26.0 (23A1)/Symbols/a")
+        fake.chmod("\(base)/iPhone12,1 26.0 (23A1)", 0)
+
+        let row = fake.scan(.deviceSupport)
+        #expect(row.parts.count == 10)
+        #expect(Set(row.parts.filter(\.isSuperseded).map(\.title)) == ["iPhone18,3 27.2 (24B80)", "iPhone18,3 9.3 (13E233)"])
+        // Son günlerde kullanılmışsa "gerekmez" denmez.
+        #expect(row.parts.first(where: \.isSuperseded)?.contents.map(\.fate) == [.returns])
+        // Okunamayan parça eski sürüm olsa da önerilmez.
+        let closed = "\(base)/iPhone18,3 9.3 (13E233)"
+        try? FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-20 * 86_400)], ofItemAtPath: fake.path("\(base)/iPhone18,3 27.2 (24B80)/Symbols/a"))
+        fake.chmod(closed, 0)
+        let suggestion = Suggestion(rows: [fake.scan(.deviceSupport)])
+        #expect(suggestion.parts.map(\.title) == ["iPhone18,3 27.2 (24B80)"])
+        #expect(suggestion.parts.first?.contents.map(\.fate) == [.unneeded])
+    }
+
+    @Test("Klasörü duran proje silinmiş sayılmaz; önbelleğin içindeki proje için 'dokunulmaz' denmez")
+    func doesNotOverstateProjects() throws {
+        let suffix = String(repeating: "a", count: 28)
+        // Proje dosyası yeniden üretiliyor ya da başka dalda, ama klasörü yerinde.
+        fake.file("Desktop/uretilen/kaynak.swift")
+        project("Uretilen-\(suffix)", workspace: fake.path("Desktop/uretilen/uretilen.xcworkspace"))
+        // Xcode'da açılmış bir paket kopyası, başka bir derleme klasörünün içinde.
+        fake.file("\(derived)/Uretilen-\(suffix)/SourcePackages/checkouts/paket/Package.swift")
+        project("paket-\(suffix)", workspace: fake.path("\(derived)/Uretilen-\(suffix)/SourcePackages/checkouts/paket"))
+        project("ic-\(suffix)", workspace: fake.path("\(derived)/Uretilen-\(suffix)/SourcePackages/checkouts/paket/ic.xcodeproj"))
+        let parts = fake.scan(.xcodeBuilds).parts
+        #expect(parts.count == 3 && parts.allSatisfy { !$0.isOrphan })
+        #expect(parts.filter { $0.projectPath != nil }.map(\.title) == ["uretilen"])
+    }
+
+    @Test("Öneri yalnızca gerçekten boşta kalanları içerir")
+    func suggests() throws {
+        fake.file("Desktop/canli/canli.xcodeproj/x")
+        let suffix = String(repeating: "a", count: 28)
+        let live = fake.path("Desktop/canli/canli.xcodeproj")
+        project("Bugun-\(suffix)", workspace: live)
+        let longAgo = Date.now.addingTimeInterval(-40 * 86_400)
+        project("Eskimis-\(suffix)", workspace: live, lastUse: longAgo, bytes: 200_000)
+        for file in ["Build/urun", "info.plist"] {
+            try FileManager.default.setAttributes([.modificationDate: longAgo], ofItemAtPath: fake.path("\(derived)/Eskimis-\(suffix)/\(file)"))
+        }
+        // Xcode'da açılmamış ama komut satırından derlenmiş.
+        project("Terminal-\(suffix)", workspace: live, lastUse: longAgo)
+        project("Silinmis-\(suffix)", workspace: fake.path("Desktop/yok/yok.xcodeproj"), bytes: 100_000)
+        project("Kapali-\(suffix)", workspace: fake.path("Desktop/yok/yok2.xcodeproj"))
+        fake.chmod("\(derived)/Kapali-\(suffix)/Build", 0)
+        fake.file("Library/Caches/pip/http-v2/a")
+
+        let rows = CacheKind.allCases.map(fake.scan)
+        let suggestion = Suggestion(rows: rows)
+        let names = Set(suggestion.parts.flatMap(\.folderNames).map { $0.prefix { $0 != "-" } })
+        #expect(names.isSuperset(of: ["Eskimis", "Silinmis"]) && names.isDisjoint(with: ["Bugun", "Terminal"]))
+        #expect(suggestion.parts.allSatisfy { $0.isSelectable })
+        #expect(!suggestion.parts.contains { $0.targets.first?.kind == .pip })
+        #expect(suggestion.groups.map(\.advice) == [.leftover, .unused])
+        #expect(suggestion.bytes == suggestion.parts.reduce(0) { $0 + $1.size.bytes })
+        #expect(Suggestion(rows: []).parts.isEmpty)
     }
 
     @Test("Boyut ve tarihler kısa ve anlaşılır, sayılar kullanıcının diline göre yazılır")

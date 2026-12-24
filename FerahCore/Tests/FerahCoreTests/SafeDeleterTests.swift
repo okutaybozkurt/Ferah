@@ -144,23 +144,33 @@ struct SafeDeleterTests {
     }
 
     @Test("Silme sürerken klasör bağlantıyla değiştirilse de dışarısı zarar görmez")
-    func survivesSwapRace() async throws {
+    func survivesSwapRace() throws {
         FakeHome.write(fake.outside("degerli/dosya"))
-        let cache = fake.path("Library/Caches/pip/http/oyun")
-        let precious = fake.outside("degerli")
-        let deadline = Date.now.addingTimeInterval(2)
-        let swapper = Task.detached {
-            while Date.now < deadline {
+        let http = fake.path("Library/Caches/pip/http")
+        let cache = http + "/oyun", precious = fake.outside("degerli")
+        fake.folder("Library/Caches/pip/http")
+        let swaps = Counter()
+        let swapper = Thread {
+            while !swaps.isStopped {
+                // Silme "http"yi de kaldırır; oyun sürsün diye geri konur.
+                mkdir(http, 0o755)
                 mkdir(cache, 0o755)
                 FileManager.default.createFile(atPath: cache + "/dosya", contents: nil)
                 rename(cache, cache + "-eski")
-                symlink(precious, cache)
+                if symlink(precious, cache) == 0 { swaps.add() }
                 unlink(cache)
             }
         }
-        fake.folder("Library/Caches/pip")
-        while Date.now < deadline { _ = try delete(pip) }
-        await swapper.value
+        swapper.start()
+        defer { swaps.stop() }
+        // Süreye değil sayıya bakılır: yoğun bir bilgisayarda oyun geç başlayabilir.
+        let limit = Date.now.addingTimeInterval(30)
+        var deletions = 0
+        while deletions < 300 || swaps.count < 300, Date.now < limit {
+            _ = try delete(pip)
+            deletions += 1
+        }
+        #expect(swaps.count >= 300)
         #expect(FakeHome.exists(fake.outside("degerli/dosya")))
     }
 
@@ -254,6 +264,93 @@ struct SafeDeleterTests {
         #expect(!fake.exists("Library/Caches/pip/http/acik"))
         #expect(fake.exists("Library/Caches/pip/http/kapali/alt/b"))
         #expect(fake.exists("Library/Caches/pip/http/kapali/c"))
+    }
+
+    @Test("Aracın dosyasıyla aynı adı taşıyan klasör kullanıcınındır, silinmez")
+    func keepsFoldersNamedLikeFiles() throws {
+        fake.file("Library/Caches/pip/http/a")
+        fake.file("Library/Caches/pip/CACHEDIR.TAG/proje/kaynak.swift")
+        fake.link("Library/Caches/pip/wheels", to: fake.path("Desktop"))
+        #expect(fake.scan(.pip).unrecognized == ["CACHEDIR.TAG", "wheels"])
+        #expect(try delete(pip).failures == 0)
+        #expect(!fake.exists("Library/Caches/pip/http"))
+        #expect(fake.exists("Library/Caches/pip/CACHEDIR.TAG/proje/kaynak.swift") && fake.exists("Library/Caches/pip/wheels"))
+
+        fake.file(".gradle/caches/files-2025..12/kaynak.kt")
+        fake.file(".gradle/caches/files-2.1/a")
+        #expect(try delete(#require(DeletionTarget(kind: .gradle))).failures == 0)
+        #expect(fake.exists(".gradle/caches/files-2025..12/kaynak.kt") && !fake.exists(".gradle/caches/files-2.1"))
+    }
+
+    @Test("Bir adı silinen dosya öbür adından değiştirilirse son kopyası silinmez")
+    func keepsRelinkedFileWithNewContent() throws {
+        let first = fake.file("Library/Caches/pip/http/a"), second = fake.path("Library/Caches/pip/http/b")
+        #expect(link(first, second) == 0)
+        var deleter = SafeDeleter(home: fake.home)
+        deleter.willRemove = { _ in
+            // İlk ad gitmişse kalan addan yeni içerik yazılır.
+            guard let left = [first, second].first(where: FakeHome.exists), !(FakeHome.exists(first) && FakeHome.exists(second)),
+                  let handle = FileHandle(forWritingAtPath: left) else { return }
+            try? handle.write(contentsOf: Data("yeni içerik".utf8))
+            try? handle.close()
+        }
+        #expect(try deleter.delete(scanned(pip)).failures == 1)
+        let left = [first, second].filter(FakeHome.exists)
+        #expect(left.count == 1)
+        #expect(left.first.flatMap { FileManager.default.contents(atPath: $0) }?.prefix(5) == Data("yeni ".utf8).prefix(5))
+    }
+
+    @Test("Onaydaki dosyanın yerine konan eski tarihli dosya silinmez, saat ne derse desin")
+    func approvesExactFiles() throws {
+        fake.file("Library/Caches/pip/http/a")
+        fake.file("Desktop/degerli")
+        var approved = scanned(pip)
+        // Ölçümden sonra gelen dosya, ölçülen dosyadan daha eski görünüyor (bilgisayarın saati geri alınmış gibi).
+        #expect(rename(fake.path("Desktop/degerli"), fake.path("Library/Caches/pip/http/degerli")) == 0)
+        approved = ScannedFolder(
+            target: approved.target, identity: approved.identity,
+            measurement: Measurement(size: approved.size, files: approved.measurement.files.mapValues { $0 + 3_600_000_000_000 }, folders: approved.measurement.folders)
+        )
+        #expect(try SafeDeleter(home: fake.home).delete(approved).failures == 2)
+        #expect(fake.exists("Library/Caches/pip/http/degerli"))
+    }
+
+    @Test("Onaydan sonra adı veya izni değişen klasör silinmez, izni de değiştirilmez")
+    func keepsRenamedAndRelockedFolders() throws {
+        fake.file("Library/Caches/pip/http/urun/a")
+        fake.file("Library/Caches/pip/http/kilit/b")
+        fake.file("Library/Caches/pip/http/kalan/c")
+        let approved = scanned(pip)
+        #expect(rename(fake.path("Library/Caches/pip/http/urun"), fake.path("Library/Caches/pip/http/sakla")) == 0)
+        fake.chmod("Library/Caches/pip/http/kilit", 0o500)
+        #expect(try SafeDeleter(home: fake.home).delete(approved).failures == 2)
+        #expect(fake.exists("Library/Caches/pip/http/sakla/a"))
+        #expect(fake.exists("Library/Caches/pip/http/kilit/b") && fake.mode("Library/Caches/pip/http/kilit") == 0o500)
+        #expect(!fake.exists("Library/Caches/pip/http/kalan"))
+    }
+
+    @Test("Silmek için açılan klasör yerinde kalırsa eski iznine döner")
+    func restoresPermissions() throws {
+        fake.file("Library/Caches/pip/http/kilit/a")
+        let changed = fake.file("Library/Caches/pip/http/kilit/b")
+        fake.chmod("Library/Caches/pip/http/kilit", 0o550)
+        let approved = scanned(pip)
+        let handle = try #require(FileHandle(forWritingAtPath: changed))
+        try handle.write(contentsOf: Data("yeni".utf8))
+        try handle.close()
+        #expect(try SafeDeleter(home: fake.home).delete(approved).failures == 1)
+        #expect(!fake.exists("Library/Caches/pip/http/kilit/a") && fake.exists("Library/Caches/pip/http/kilit/b"))
+        #expect(fake.mode("Library/Caches/pip/http/kilit") == 0o550)
+    }
+
+    @Test(".DS_Store ayrıcalığı aynı dosyanın öbür adına geçmez")
+    func finderExemptionDoesNotSpread() throws {
+        fake.file("Library/Caches/pip/http/a")
+        let approved = scanned(pip)
+        let view = fake.file("Library/Caches/pip/http/.DS_Store")
+        for index in 0..<20 { #expect(link(view, fake.path("Library/Caches/pip/http/ad\(index)")) == 0) }
+        _ = try SafeDeleter(home: fake.home).delete(approved)
+        #expect((0..<20).allSatisfy { fake.exists("Library/Caches/pip/http/ad\($0)") })
     }
 
     @Test("Aynı dosyanın iki adı da silinir, yeri bir kez sayılır")
@@ -363,8 +460,18 @@ struct SafeDeleterTests {
 
     @Test("Çok derin klasörler çökmeden silinir")
     func handlesDeepTrees() throws {
-        fake.file("Library/Caches/pip/" + Array(repeating: "d", count: 180).joined(separator: "/") + "/son")
+        fake.file("Library/Caches/pip/http/" + Array(repeating: "d", count: 400).joined(separator: "/") + "/son")
         #expect(try delete(pip).failures == 0)
-        #expect(!fake.exists("Library/Caches/pip/http/d"))
+        #expect(!fake.exists("Library/Caches/pip/http"))
     }
+}
+
+private final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = 0
+    private var stopped = false
+    var count: Int { lock.withLock { value } }
+    var isStopped: Bool { lock.withLock { stopped } }
+    func add() { lock.withLock { value += 1 } }
+    func stop() { lock.withLock { stopped = true } }
 }

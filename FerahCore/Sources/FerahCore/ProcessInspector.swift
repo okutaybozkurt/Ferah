@@ -238,11 +238,15 @@ public struct SystemProcessInspector: ProcessInspecting {
     }
 
     private static func allPIDs() -> [pid_t] {
-        let count = proc_listallpids(nil, 0)
-        guard count > 0 else { return [] }
-        var pids = [pid_t](repeating: 0, count: Int(count) + 256)
-        let filled = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
-        return pids.prefix(Int(max(0, filled))).filter { $0 > 0 }
+        var room = Int(proc_listallpids(nil, 0)) + 256
+        guard room > 256 else { return [] }
+        // Liste tam dolduysa arada yeni programlar açılmış ve dışarıda kalmış olabilir.
+        while true {
+            var pids = [pid_t](repeating: 0, count: room)
+            let filled = Int(proc_listallpids(&pids, Int32(room * MemoryLayout<pid_t>.stride)))
+            if filled < room { return pids.prefix(max(0, filled)).filter { $0 > 0 } }
+            room *= 2
+        }
     }
 
     /// `nil`: sürecin açık dosyaları okunamadı.

@@ -186,6 +186,14 @@ struct CleanupTests {
         #expect(CleanupHistory.adding(record, to: full).count == CleanupHistory.limit)
         #expect(CleanupHistory.decode(try JSONEncoder().encode([record])) == [record])
         #expect(CleanupHistory.decode(Data("bozuk".utf8)).isEmpty)
+        // Hangi klasörün silindiği de yazılır.
+        let item = try #require(record.items?.first)
+        #expect(record.items?.count == 1 && item.name == "pip" && item.bytes == record.bytes && !item.isPartial)
+        #expect(item.paths == ["~/Library/Caches/pip"])
+        // 1.0'ın kayıtları kaybolmaz.
+        let old = #"[{"id":"6B1C1F0E-0000-4000-8000-000000000000","date":788918400,"names":["npm"],"bytes":5}]"#
+        let decoded = CleanupHistory.decode(Data(old.utf8))
+        #expect(decoded.map(\.names) == [["npm"]] && decoded.first?.items == nil)
     }
 
     @Test("İçi başka araçça boşaltılmış klasör bizim kazancımız sayılmaz")
@@ -233,6 +241,132 @@ struct CleanupTests {
         #expect(shown.map(\.canClean) == [true, true])
     }
 
+    @Test("Yer açmayan silme de geçmişe yazılır")
+    func recordsCleanupsWithoutGain() async throws {
+        fake.folder("Desktop")
+        // Dosyanın öbür adı önbelleğin dışında: silinen yalnızca addır, yer açılmaz.
+        #expect(link(fake.file("Library/Caches/pip/http/a", bytes: 1 << 20), fake.path("Desktop/a")) == 0)
+        let result = await engine().clean(fake.scan(.pip).parts)
+        #expect(result.items.map(\.outcome) == [.cleaned])
+        #expect(result.expectedGain == 0)
+        #expect(CleanupRecord(result)?.items?.map(\.paths) == [["~/Library/Caches/pip"]])
+        #expect(fake.exists("Desktop/a"))
+    }
+
+    @Test("Seçtikten sonra, onaydan önce yerine başkası konan klasör onaylanamaz")
+    func reviewRefusesReplacedFolder() async throws {
+        let folder = "Library/Developer/Xcode/DerivedData/App-aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        fake.file("\(folder)/Build/x")
+        let parts = fake.scan(.xcodeBuilds).parts
+        #expect(rename(fake.path(folder), fake.path("Kenara")) == 0)
+        fake.file("\(folder)/kaynak.swift")
+        let shown = engine().review(parts)
+        #expect(shown.map(\.canClean) == [false])
+        _ = await engine().clean(shown.map(\.part))
+        #expect(fake.exists("\(folder)/kaynak.swift") && fake.exists("Kenara/Build/x"))
+    }
+
+    @Test("Onayda 'projesi yok' ve 'daha yenisi var' bilgileri tazelenir")
+    func reviewRefreshesAdvice() throws {
+        let project = "Library/Developer/Xcode/DerivedData/App-aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        let support = "Library/Developer/Xcode/iOS DeviceSupport"
+        fake.file("\(project)/Build/x")
+        let info: NSDictionary = ["WorkspacePath": fake.path("Desktop/app/app.xcodeproj"), "LastAccessedDate": Date.now]
+        info.write(toFile: fake.path("\(project)/info.plist"), atomically: true)
+        fake.file("\(support)/iPhone18,3 26.0 (23A1)/Symbols/a")
+        fake.file("\(support)/iPhone18,3 27.0 (24A1)/Symbols/a")
+        let parts = fake.scan(.xcodeBuilds).parts + fake.scan(.deviceSupport).parts.filter(\.isSuperseded)
+        #expect(parts.map(\.isOrphan) == [true, false] && parts.map(\.isSuperseded) == [false, true])
+
+        fake.folder("Desktop/app")
+        try FileManager.default.removeItem(atPath: fake.path("\(support)/iPhone18,3 27.0 (24A1)"))
+        let shown = engine().review(parts).map(\.part)
+        #expect(shown.count == 2 && shown.allSatisfy { !$0.isOrphan && !$0.isSuperseded })
+    }
+
+    @Test("'Yeniden denetle' hazır olanı baştan ölçmez: arada giren dosya onaylanmış sayılmaz")
+    func recheckKeepsTheConfirmedMeasurement() async throws {
+        fake.file("Library/Caches/pip/http/a")
+        fake.file("Library/Caches/com.spotify.client/Data/a")
+        let parts = fake.scan(.pip).parts + fake.scan(.spotify).parts
+        let spotify = ProcessRecord(pid: 5, executable: "/Applications/Spotify.app/Contents/MacOS/Spotify")
+        let shown = engine(FakeInspector(list: [spotify])).review(parts)
+        #expect(shown.map(\.canClean) == [true, false])
+
+        fake.file("Library/Caches/pip/http/degerli")
+        fake.file("Library/Caches/com.spotify.client/Data/b")
+        let again = engine().recheck(shown)
+        #expect(again.map(\.canClean) == [true, true])
+        #expect(again.first?.part == shown.first?.part)
+        #expect(again.last?.part.size.files == 2)
+        let result = await engine().clean(again.map(\.part))
+        #expect(!result.isComplete)
+        #expect(fake.exists("Library/Caches/pip/http/degerli") && !fake.exists("Library/Caches/pip/http/a"))
+        #expect(!fake.exists("Library/Caches/com.spotify.client/Data"))
+        #expect(engine(FakeInspector(isUnavailable: true)).recheck(again).map(\.canClean) == [false, false])
+    }
+
+    @Test("Öneriden işaretlenip artık önerilmeyen parça onaya çıkmaz")
+    func reconcilesStaleSuggestions() throws {
+        let support = "Library/Developer/Xcode/iOS DeviceSupport"
+        for folder in ["iPhone18,3 26.0 (23A1)", "iPhone18,3 27.0 (24A1)"] {
+            let file = fake.file("\(support)/\(folder)/Symbols/a")
+            try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-20 * 86_400)], ofItemAtPath: file)
+        }
+        let row = fake.scan(.deviceSupport)
+        var suggested = Selection(), byHand = Selection()
+        suggested.add(Suggestion(rows: [row]))
+        let old = try #require(row.parts.first(where: suggested.contains))
+        byHand.set(old, true)
+        #expect(suggested.reconcile(engine().review([old])).count == 1)
+
+        try FileManager.default.removeItem(atPath: fake.path("\(support)/iPhone18,3 27.0 (24A1)"))
+        let items = engine().review([old])
+        #expect(suggested.reconcile(items).isEmpty && suggested.isEmpty)
+        #expect(byHand.reconcile(items).map(\.id) == [old.id] && !byHand.isEmpty)
+    }
+
+    @Test("Yeniden taramada hiçbir şey kendiliğinden seçilmez")
+    func selectionNeverGrows() throws {
+        let derived = "Library/Developer/Xcode/DerivedData", support = "Library/Developer/Xcode/iOS DeviceSupport"
+        func rows() -> [CacheRow] { CacheKind.allCases.map(fake.scan) }
+        func selected(_ selection: Selection) -> [String] { rows().flatMap(\.parts).filter(selection.contains).flatMap(\.folderNames).sorted() }
+        fake.file("\(derived)/ModuleCache.noindex/x")
+        fake.file("\(derived)/App-aaaaaaaaaaaaaaaaaaaaaaaaaaaa/x")
+        var selection = Selection()
+        #expect(selection.isEmpty)
+        for part in rows().flatMap(\.parts) { selection.set(part, true) }
+        #expect(selected(selection) == ["App-aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "ModuleCache.noindex"].sorted())
+
+        // Gruba yeni klasör katıldı, projenin yerine de başkası geldi.
+        fake.file("\(derived)/SDKStatCaches.noindex/x")
+        #expect(rename(fake.path("\(derived)/App-aaaaaaaaaaaaaaaaaaaaaaaaaaaa"), fake.path("Kenara")) == 0)
+        fake.file("\(derived)/App-aaaaaaaaaaaaaaaaaaaaaaaaaaaa/x")
+        selection.refresh(rows())
+        #expect(selection.isEmpty && selected(selection).isEmpty)
+
+        // Öneriden gelen işaret, öneri geçersizleşince kalkar; elle konan kalır.
+        for folder in ["iPhone18,3 26.0 (23A1)", "iPhone18,3 26.1 (23B1)", "iPhone18,3 27.0 (24A1)"] {
+            let file = fake.file("\(support)/\(folder)/Symbols/a")
+            try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-20 * 86_400)], ofItemAtPath: file)
+        }
+        selection.add(Suggestion(rows: rows()))
+        #expect(selected(selection) == ["iPhone18,3 26.0 (23A1)", "iPhone18,3 26.1 (23B1)"])
+        let byHand = try #require(rows().flatMap(\.parts).first { $0.title == "iPhone18,3 26.0 (23A1)" })
+        selection.set(byHand, false)
+        selection.set(byHand, true)
+        // 27.0 gidince en yeni sürüm 26.1 olur: diskte durduğu halde işareti kalkar.
+        try FileManager.default.removeItem(atPath: fake.path("\(support)/iPhone18,3 27.0 (24A1)"))
+        selection.refresh(rows())
+        #expect(selected(selection) == ["iPhone18,3 26.0 (23A1)"])
+        // Artık 26.0 da önerilmiyor, ama onu kullanıcı kendisi işaretledi.
+        try FileManager.default.removeItem(atPath: fake.path("\(support)/iPhone18,3 26.1 (23B1)"))
+        selection.refresh(rows())
+        #expect(selected(selection) == ["iPhone18,3 26.0 (23A1)"])
+        selection.set(byHand, false)
+        #expect(selection.isEmpty)
+    }
+
     @Test("Onayda engelli, denetlenemeyen veya okunamayan parça silinemez")
     func reviewBlocksUnsafeParts() {
         fake.file("Library/Caches/pip/http/a")
@@ -274,6 +408,8 @@ struct CleanupTests {
         let result = await engine().clean(parts)
         #expect(result.items.map(\.outcome) == [.cleaned])
         #expect(result.expectedGain < 2 << 20)
+        // Geçmişte de yalnızca gerçekten silinen klasör yazar.
+        #expect(CleanupRecord(result)?.items?.map(\.paths) == [["~/\(derived)/ModuleCache.noindex"]])
     }
 
     @Test("Hiçbir dosya silinemediyse 'bir kısmı silindi' denmez")

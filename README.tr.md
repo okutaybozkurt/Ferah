@@ -40,8 +40,9 @@ macOS 26 gerekir. Uygulama imzalı ve Apple'ın zararlı yazılım taramasından
 
 - **Liste kapalı.** Hiçbir ayar veya indirme yeni bir yer ekleyemez.
 - **Araçlarını bekler.** npm, Gradle veya Xcode önbelleğini kullanırken o önbellek silinemez.
+- **Sayıyı şişirmez.** Artık ihtiyacın olmayanı gösterir, hangi yerin yeniden dolacağını da söyler.
+- **Önce söyler.** Her projede ne silinir, ne kalır, ne geri gelmez, görürsün.
 - **Sen karar verirsin.** Hiçbir şey önceden seçili gelmez, kendiliğinden silinmez.
-- **Önce söyler.** Ne silinir, ne kalır, ne geri gelmez, görürsün.
 - **Sonucu ölçer.** Tahmin değil, önceki ve sonraki boş alanı gösterir.
 - **Gizlidir.** İnternete bağlanmaz, parola istemez.
 
@@ -53,6 +54,6 @@ macOS 26 gerekir. Uygulama imzalı ve Apple'ın zararlı yazılım taramasından
 
 - Silme kalıcıdır. Dosyalar Çöp Sepeti'ne gitmez.
 - Araçların önbellek klasörlerinin içindeki kendi dosyaların ve değişikliklerin de birlikte silinir.
-- Ferah yeni bir uygulama. Silme kodunu başka bir firmanın yapay zekâ modeli beş kez inceledi, hiçbirinde onay vermedi. Haklı bulguları düzeltildi ya da yazıldı, son düzeltmeler ise incelenmedi. [Silme nasıl çalışır, sınırları neler](docs/tr/safety.md)
+- Ferah yeni bir uygulama. Silme kodunu başka bir firmanın yapay zekâ modeli yedi kez inceledi, hiçbirinde onay vermedi. Haklı bulguları düzeltildi ya da yazıldı, son düzeltmeler ise incelenmedi. [Silme nasıl çalışır, sınırları neler](docs/tr/safety.md)
 
 [Katkı (İngilizce)](CONTRIBUTING.md) · [Sorun bildir](https://github.com/okutaybozkurt/Ferah/issues) · [MIT lisansı](LICENSE)

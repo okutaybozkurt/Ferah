@@ -21,15 +21,50 @@ public enum LastActivity: Sendable, Equatable {
     }
 }
 
+/// Silmeye değer mi? Yalnızca bilinen bir tarihe veya kayda dayanır, tahmin edilmez.
+public enum CleaningAdvice: Sendable, Hashable, CaseIterable {
+    /// Projenin klasörü eski yerinde yok. Taşınmış olsa bile Xcode yeni yer için ayrı bir klasör açar.
+    case leftover
+    /// Aynı cihaz modelinin daha yeni bir sürümü de burada ve eskisi son günlerde kullanılmamış.
+    case superseded
+    /// Son günlerde kullanılmış: açılan yer kısa sürede yeniden dolar.
+    case inUse
+    /// Xcode'un kendi kaydına göre uzun süredir açılmamış ve içindeki hiçbir dosya da değişmemiş.
+    case unused
+
+    public var isSuitable: Bool { self != .inUse }
+}
+
+/// Silinecek parçanın bir bölümü: ne olduğu, boyutu, silinince ne olacağı.
+public struct PartContent: Sendable, Equatable, Identifiable {
+    public enum Fate: Sendable, Hashable, CaseIterable {
+        /// Araç gerektiğinde yeniden oluşturur veya indirir.
+        case returns
+        /// Yalnızca eski projesi veya iOS sürümü geri gelirse yeniden oluşur.
+        case unneeded
+        case lost
+    }
+
+    public let content: CacheDefinition.Content
+    public let size: FolderSize
+    public let fate: Fate
+    public var id: String { content.name }
+}
+
 /// Listede işaretlenebilen en küçük parça.
 public struct CachePart: Identifiable, Sendable, Equatable {
+    /// Klasörlerin adını ve diskteki kimliğini içerir: yerine başkası gelen veya üyesi değişen parça artık seçili sayılmaz.
     public let id: String
     public let title: String
     public let detail: String?
+    /// Xcode derlemesinin ait olduğu projenin yeri; onayda "kodun burada kalır" demek içindir.
+    public var projectPath: String?
     public let folders: [ScannedFolder]
     public let lastActivity: LastActivity?
-    /// Projesi artık diskte olmayan derleme: silmek için en rahat aday.
+    /// Projesinin klasörü eski yerinde olmayan derleme.
     public let isOrphan: Bool
+    /// Aynı cihazın daha yeni iOS sürümü de kopyalanmışsa eskisi yalnızca o sürümde kalan cihaz için gerekir.
+    public var isSuperseded = false
 
     public var targets: [DeletionTarget] { folders.map(\.target) }
     public var size: FolderSize { folders.reduce(FolderSize()) { $0 + $1.size } }
@@ -37,19 +72,47 @@ public struct CachePart: Identifiable, Sendable, Equatable {
     public var isSelectable: Bool { size.bytes > 0 && folders.allSatisfy { $0.isReadable && $0.isRecognized } }
     public var folderNames: [String] { targets.compactMap(\.folder) }
 
-    /// Aynı klasörlerin şu anki hali; hiçbiri kalmadıysa `nil`. Yeni klasör eklemez.
-    func remeasured(in home: HomeDirectory) -> CachePart? {
-        let current = folders.compactMap { folder in
-            do throws(PathGuardError) {
-                return try DirectoryMeter.scan(folder.target, in: home)
-            } catch {
-                return error == .missing ? nil : DirectoryMeter.unreadable(folder.target, in: home)
+    /// İçinde ne olduğu, `CacheDefinition.contents` sırasıyla; boş bölümler atlanır.
+    public var contents: [PartContent] {
+        guard let definition = targets.first?.kind.definition else { return [] }
+        // Öneriyle aynı kural: son günlerde kullanılmış bir şeye "gerekmez" denmez.
+        let isUnneeded = [.leftover, .superseded].contains(advice())
+        return definition.contents.enumerated().compactMap { index, content in
+            let size = folders.reduce(FolderSize()) { $0 + ($1.measurement.contents[index] ?? FolderSize()) }
+            guard size.files > 0 || size.unreadable > 0 else { return nil }
+            let fate: PartContent.Fate = !content.comesBack ? .lost : isUnneeded ? .unneeded : .returns
+            return PartContent(content: content, size: size, fate: fate)
+        }
+    }
+
+    public func advice(now: Date = .now) -> CleaningAdvice? {
+        if isOrphan { return .leftover }
+        guard let lastActivity else { return isSuperseded ? .superseded : nil }
+        // Komut satırından alınan derleme Xcode'un kaydını yenilemeyebilir; dosyaların tarihi daha yeniyse o geçerlidir.
+        let latest = [lastActivity.date, size.newestChange].compactMap(\.self).max()!
+        let days = now.timeIntervalSince(latest) / 86_400
+        if days < 7 { return .inUse }
+        if isSuperseded { return .superseded }
+        // Dosya tarihi eskiyse kullanılmıyor denemez: araç dosyaya yazmadan da okuyor olabilir.
+        if case .used = lastActivity, days >= 30 { return .unused }
+        return nil
+    }
+
+    /// Aynı klasörlerin taze taramadaki hali; hiçbiri kalmadıysa `nil`. Yeni klasör eklemez.
+    /// Yerine aynı adla başkası gelen klasör ölçülmez ve silinemez: kullanıcı onu seçmedi.
+    func refreshed(from row: CacheRow, in home: HomeDirectory) -> CachePart? {
+        if let same = row.parts.first(where: { $0.id == id }) { return same }
+        let fresh = Dictionary(row.parts.flatMap(\.folders).map { ($0.target, $0) }, uniquingKeysWith: { first, _ in first })
+        let current = folders.compactMap { old -> ScannedFolder? in
+            if let new = fresh[old.target], new.identity == old.identity { return new }
+            if case .failure(.missing) = Result(catching: { () throws(PathGuardError) in try PathGuard.open(old.target.components, in: home) }) {
+                return nil
             }
+            return DirectoryMeter.unreadable(old.target, in: home)
         }
         guard !current.isEmpty else { return nil }
-        return CachePart(
-            id: id, title: title, detail: detail, folders: current, lastActivity: lastActivity, isOrphan: isOrphan
-        )
+        // "Projesi yok" gibi bilgiler artık doğrulanamadığı için taşınmaz.
+        return CachePart(id: id, title: title, detail: detail, folders: current, lastActivity: lastActivity, isOrphan: false)
     }
 }
 
@@ -132,7 +195,7 @@ public struct Scanner: Sendable {
         guard let target = DeletionTarget(kind: kind) else { return ([], []) }
         let folder = try DirectoryMeter.scan(target, in: home)
         let part = CachePart(
-            id: kind.rawValue, title: kind.definition.name, detail: nil, folders: [folder],
+            id: Self.id(of: [folder]), title: kind.definition.name, detail: nil, folders: [folder],
             lastActivity: folder.size.newestChange.map(LastActivity.changed), isOrphan: false
         )
         return ([part], folder.measurement.unrecognized)
@@ -145,7 +208,9 @@ public struct Scanner: Sendable {
         var parts: [CachePart] = []
         var unrecognized: [String] = []
 
-        for folder in try DirectoryMeter.subfolders(of: base, in: home) {
+        let entries = try DirectoryMeter.subfolders(of: base, in: home)
+        unrecognized = entries.others
+        for folder in entries.folders {
             guard let target = DeletionTarget(kind: kind, folder: folder) else {
                 unrecognized.append(folder)
                 continue
@@ -181,30 +246,44 @@ public struct Scanner: Sendable {
                 continue
             }
             parts.append(Self.part(
-                [scanned], title: name, detail: project.location, lastUse: project.lastUse, isOrphan: project.isGone
+                [scanned], title: name, detail: project.location, projectPath: project.isInCache(of: home) ? nil : project.location, lastUse: project.lastUse, isOrphan: project.isGone
             ))
         }
         if !shared.isEmpty {
             parts.append(Self.part(
-                shared, id: "ortak", title: String(localized: "Shared build files"),
+                shared, title: String(localized: "Shared build files"),
                 detail: String(localized: "Used by all projects")
             ))
         }
         if !unnamed.isEmpty {
             parts.append(Self.part(
-                unnamed, id: "adsiz", title: String(localized: "Builds without a name"),
+                unnamed, title: String(localized: "Builds without a name"),
                 detail: String(localized: "\(unnamed.count) folders with no record of their project")
             ))
         }
-        return (parts, unrecognized)
+        if kind == .deviceSupport { Self.markSuperseded(&parts) }
+        return (parts, unrecognized.sorted())
+    }
+
+    private static func id(of folders: [ScannedFolder]) -> String {
+        folders.map { "\($0.target.components.joined(separator: "/"))#\($0.identity.inode)" }.joined(separator: "\n")
+    }
+
+    private static func markSuperseded(_ parts: inout [CachePart]) {
+        let usable = parts.filter(\.isSelectable).compactMap { DeviceVersion(folder: $0.title) }
+        for index in parts.indices {
+            guard let own = DeviceVersion(folder: parts[index].title) else { continue }
+            parts[index].isSuperseded = usable.contains(where: own.isOlder)
+        }
     }
 
     private static func part(
-        _ folders: [ScannedFolder], id: String? = nil, title: String, detail: String? = nil,
+        _ folders: [ScannedFolder], title: String, detail: String? = nil, projectPath: String? = nil,
         lastUse: Date? = nil, isOrphan: Bool = false
     ) -> CachePart {
         CachePart(
-            id: id ?? folders[0].target.components.joined(separator: "/"), title: title, detail: detail, folders: folders,
+            id: id(of: folders), title: title, detail: detail,
+            projectPath: projectPath, folders: folders,
             lastActivity: lastUse.map(LastActivity.used)
                 ?? folders.compactMap(\.size.newestChange).max().map(LastActivity.changed),
             isOrphan: isOrphan
@@ -216,6 +295,7 @@ public struct Scanner: Sendable {
 struct XcodeProject {
     let name: String?
     let location: String?
+    private var folder: String?
     let lastUse: Date?
     let isGone: Bool
 
@@ -237,8 +317,19 @@ struct XcodeProject {
         }
         name = Self.name(forWorkspace: workspace)
         location = ((workspace as NSString).deletingLastPathComponent as NSString).abbreviatingWithTildeInPath
+        // Proje dosyası yeniden üretiliyor veya başka bir dalda olabilir; ancak klasörü de yoksa proje gitmiştir.
         // Takılı olmayan harici diskteki proje silinmiş sayılmaz.
-        isGone = !workspace.hasPrefix("/Volumes/") && DirectoryMeter.isMissing(workspace)
+        let folder = (workspace as NSString).deletingLastPathComponent
+        isGone = !workspace.hasPrefix("/Volumes/") && DirectoryMeter.isMissing(folder)
+        self.folder = folder
+    }
+
+    /// Proje, silinebilen bir önbelleğin içinde mi duruyor? (Xcode'da açılmış bir paket kopyası gibi.)
+    func isInCache(of home: HomeDirectory) -> Bool {
+        guard let folder, let real = realpath(folder, nil) else { return false }
+        defer { free(real) }
+        let path = String(cString: real) + "/"
+        return CacheKind.allCases.contains { path.hasPrefix(home.path(appending: $0.definition.path) + "/") }
     }
 
     static func name(forWorkspace path: String) -> String {

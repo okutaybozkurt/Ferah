@@ -7,22 +7,25 @@
 1. Silme kodu yol metni kabul etmez. Yalnızca [`Catalog.swift`](../../FerahCore/Sources/FerahCore/Catalog.swift) içindeki sabit listeden üretilen bir hedef kabul eder.
 2. Silmeden hemen önce klasör, hiçbir parçasında sembolik bağlantı izlenmeden açılır ve gerçek yeri listeyle yeniden karşılaştırılır. Silinirken taşınırsa durulur.
 3. İçerideki bağlantıların kendisi silinir, gösterdikleri yere dokunulmaz. Başka diske geçilmez.
-4. Yalnızca aracın kendi açtıkları silinebilir, bunlar adından tanınır. Oraya senin koyduğun bir klasörün yalnızca adı görünür, ona dokunulmaz. Tek istisna Spotify, aşağıdaki sınırlara bak.
-5. Onaylamak için düğmeyi basılı tutman gerekir, tek tıklama yetmez.
-6. Geliştirme sürümü, sistemin geçici klasörü dışında silmeyi reddeder.
+4. Yalnızca aracın kendi açtıkları silinebilir. Bunlar adından ve dosya mı klasör mü olduğundan tanınır. Geri kalanın yalnızca adı görünür, ona dokunulmaz. Tek istisna Spotify, aşağıdaki sınırlara bak.
+5. Yalnızca onayladığın şey silinir. Onay ekranı açılırken Ferah seçtiklerinin içindeki her dosyayı kaydeder. Ondan sonra eklenen, taşınan, adı değişen, yerine başkası konan veya içi değişen dosya ve klasör yerinde kalır.
+6. Onaylamak için düğmeyi basılı tutman gerekir, tek tıklama yetmez. VoiceOver basılı tutamadığı için orada tek bir bilinçli hareket onaylar.
+7. Geliştirme sürümü, sistemin geçici klasörü dışında silmeyi reddeder.
 
 ## Bilinen sınırlar
 
 - Silme başladıktan sonra açtığın bir araç yaklaşık çeyrek saniyede fark edilir. O ana kadar yalnızca onayladığın önbellek dosyaları silinir.
-- pip, uv, npm ve Gradle önbelleklerinde yalnızca bu araçların kendi açtıkları silinir. Oraya senin koyduğun başka bir şeyin yalnızca adı görünür ve yerinde kalır. Araçların açtığı klasörlerin içindeki her şey ise gider, kendi dosyaların ve elle yaptığın değişiklikler de. Aynısı Xcode'un derleme klasörlerinin içi ve Spotify önbelleğinin tamamı için de geçerli.
+- pip, uv, npm ve Gradle önbelleklerinde yalnızca bu araçların kullandığı adlar silinir, başka her şeyin yalnızca adı görünür ve yerinde kalır. Tam olarak böyle bir adla kendin klasör açtıysan Ferah bunu ayırt edemez. Araçların açtığı klasörlerin içindeki her şey ise gider, kendi dosyaların ve elle yaptığın değişiklikler de. Aynısı Xcode'un derleme klasörlerinin içi ve Spotify önbelleğinin tamamı için de geçerli.
 - Finder'ın önbellek içine yazdığı `.DS_Store` görünüm dosyaları, sen onayladıktan sonra yazılmış olsa da silinir.
 - macOS, başka bir kullanıcının açtığı programın (sistem hizmetleri veya `sudo` ile başlatılanlar) hangi dosyaları kullandığını söylemez. Ferah bildiği araçları programından tanır, ama tanımadığı birinin önbelleği kullandığını göremez.
+- pip'i komutunu çağırmadan kendi içinde çalıştıran bir program, yalnızca önbellekte açık bir dosyası varken fark edilir. Tam o sırada temizlersen o kurulum yarıda kalabilir.
+- Aynı dosyanın ayrı ayrı seçtiğin iki klasörde de adı varsa ikincisi kalabilir, çünkü ilkini silmek onu değiştirir.
 - uv'yi `UV_LINK_MODE=symlink` ile kullanıyorsan sanal ortamların önbelleği gösterir, temizlikten sonra yeniden kurman gerekir. uv varsayılan olarak böyle çalışmaz.
 - macOS bir klasörün yerini denetlemeyi ve içinden silmeyi tek adımda yapamaz, arada mikrosaniyelik bir boşluk kalır. Senin hesabında çalışan kötü niyetli bir program bu boşluğu veya testlerin geçici klasörünü zorlayabilir, ama öyle bir program dosyalarını Ferah olmadan da silebilir. Ferah kazalara karşı korur, virüse karşı değil.
-- Ferah yeni bir uygulama. Silme kodunu geliştirme sırasında başka bir firmanın yapay zekâ modeli beş kez inceledi ve hiçbirinde onay vermedi. Haklı bulguları düzeltildi ya da yukarıda yazıyor, son düzeltmeler ise yeniden incelenmedi. Silme kodu kısa ve tek dosyada: [`SafeDeleter.swift`](../../FerahCore/Sources/FerahCore/SafeDeleter.swift). Lütfen oku.
+- Ferah yeni bir uygulama. Silme kodunu geliştirme sırasında başka bir firmanın yapay zekâ modeli yedi kez inceledi ve hiçbirinde onay vermedi. Haklı bulguları düzeltildi ya da yukarıda yazıyor, son düzeltmeler ise yeniden incelenmedi. Silme kodu kısa ve tek dosyada: [`SafeDeleter.swift`](../../FerahCore/Sources/FerahCore/SafeDeleter.swift). Lütfen oku.
 
 ## Sayılar ne anlama geliyor
 
 - 1 GB = 1024³ bayt. Sayılar `du -sh` ve `df -h` ile aynıdır. Finder 1000'lik hesap kullandığı için aynı klasörü yaklaşık yüzde 7 büyük gösterir.
 - "Son kullanım" Xcode'un kendi kaydıdır. Diğer araçlar kullanım tarihi tutmaz, onlarda "Son değişiklik" yazar: en yeni dosyanın tarihi.
-- O sırada başka bir uygulama yer kullanırsa ya da Time Machine yedeği alanı tutuyorsa açılan yer, silinen boyuttan küçük çıkabilir.
+- Açılan yer, silinen boyuttan küçük çıkabilir: başka bir uygulama o sırada yer kullanmış, Time Machine yedeği alanı tutmuş veya dosyaların bir kopyası başka yerde duruyor olabilir (uv kurduğu paketleri önbellekle ortak tutar).

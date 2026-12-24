@@ -11,20 +11,41 @@ public struct FolderIdentity: Sendable, Hashable {
     }
 }
 
+enum EntryType {
+    case folder, file
+    /// Sembolik bağlantı, soket gibi şeyler; araçlar önbelleğin en üstüne bunları koymaz.
+    case other
+    /// Adı görülüyor ama bakılamıyor.
+    case unknown
+}
+
 extension stat {
+    var type: EntryType {
+        switch st_mode & S_IFMT {
+        case S_IFDIR: .folder
+        case S_IFREG: .file
+        default: .other
+        }
+    }
+
     /// İçeriğin, adın veya izinlerin son değiştiği an. Araçlar `mtime` gibi geriye alamaz.
     var changedAt: Int64 { Int64(st_ctimespec.tv_sec) * 1_000_000_000 + Int64(st_ctimespec.tv_nsec) }
 }
 
-/// Açık bir klasör tanıtıcısı; kapsam bitince kendiliğinden kapanır.
+/// Açık bir klasör (ya da tek dosya) tanıtıcısı; kapsam bitince kendiliğinden kapanır.
 final class DirectoryHandle {
     let fd: Int32
     init(_ fd: Int32) { self.fd = fd }
-    deinit { close(fd) }
+    deinit { if fd >= 0 { close(fd) } }
 
     func status() -> stat? {
         var info = stat()
         return fstat(fd, &info) == 0 ? info : nil
+    }
+
+    func type(of name: String) -> EntryType {
+        var info = stat()
+        return fstatat(fd, name, &info, AT_SYMLINK_NOFOLLOW) == 0 ? info.type : .unknown
     }
 
     /// Bu klasörün içinde, verilen adda şu an duran şeyin kimliği.

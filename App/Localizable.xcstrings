@@ -62,16 +62,6 @@
         }
       }
     },
-    "%@ left over from projects that no longer exist" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ artık olmayan projelerden kalma"
-          }
-        }
-      }
-    },
     "%@ of free space left" : {
       "localizations" : {
         "tr" : {
@@ -969,16 +959,6 @@
         }
       }
     },
-    "Its project is no longer on this disk" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projesi artık diskte yok"
-          }
-        }
-      }
-    },
     "Kept" : {
       "localizations" : {
         "tr" : {
@@ -1795,17 +1775,6 @@
         }
       }
     },
-    "Your source code, project settings and the archives you sent to the App Store." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaynak kodun, proje ayarların ve App Store'a gönderdiğin arşivler."
-          }
-        }
-      }
-    },
     "added or changed after you confirmed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1965,17 +1934,6 @@
         }
       }
     },
-    "wasn't there when you confirmed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "onay ekranındaki ölçümde yoktu"
-          }
-        }
-      }
-    },
     "yesterday" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2056,6 +2014,403 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ yer açıldı, ama her şey silinmedi"
+          }
+        }
+      }
+    },
+    "Build files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derleme dosyaları"
+          }
+        }
+      }
+    },
+    "Made again on your next build, which will be slow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki derlemede yeniden oluşur, o derleme yavaş olur"
+          }
+        }
+      }
+    },
+    "Search index" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama dizini"
+          }
+        }
+      }
+    },
+    "Made again when you open the project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeyi açınca yeniden oluşur"
+          }
+        }
+      }
+    },
+    "Swift packages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swift paketleri"
+          }
+        }
+      }
+    },
+    "Old build logs and test reports" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski derleme kayıtları ve test raporları"
+          }
+        }
+      }
+    },
+    "Doesn't come back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri gelmez"
+          }
+        }
+      }
+    },
+    "Other files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer dosyalar"
+          }
+        }
+      }
+    },
+    "May not come back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri gelmeyebilir"
+          }
+        }
+      }
+    },
+    "iPhone system files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone sistem dosyaları"
+          }
+        }
+      }
+    },
+    "Copied again when you connect an iPhone with that version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sürümü kullanan bir iPhone bağlayınca yeniden kopyalanır"
+          }
+        }
+      }
+    },
+    "Temporary Spotify files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify'ın geçici dosyaları"
+          }
+        }
+      }
+    },
+    "Comes back as you listen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinledikçe yeniden oluşur"
+          }
+        }
+      }
+    },
+    "Downloaded packages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen paketler"
+          }
+        }
+      }
+    },
+    "Downloads again when needed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerekince yeniden iner"
+          }
+        }
+      }
+    },
+    "Not opened for a while, a good one to clean" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun süredir açılmamış, silmeye uygun"
+          }
+        }
+      }
+    },
+    "Used recently, so this space will fill up again" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakın zamanda kullanılmış, açılan yer yeniden dolar"
+          }
+        }
+      }
+    },
+    "You probably don't need %@ of this" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunun %@ kadarına ihtiyacın kalmamış görünüyor"
+          }
+        }
+      }
+    },
+    "Projects not opened for over a month" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir aydan uzun süredir açılmayan projeler"
+          }
+        }
+      }
+    },
+    "Select" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seç"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm %@"
+          }
+        }
+      }
+    },
+    "See the latest version" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son sürüme bak"
+          }
+        }
+      }
+    },
+    "Ferah never goes online, so it can't tell you about new versions. The link opens in your browser." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferah internete bağlanmaz, bu yüzden yeni sürümü haber veremez. Bağlantı tarayıcında açılır."
+          }
+        }
+      }
+    },
+    "%@ can be cleaned, and you probably don't need %@ of it any more." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ temizlenebilir, %2$@ kadarına ihtiyacın kalmamış görünüyor."
+          }
+        }
+      }
+    },
+    "All selected" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçildi"
+          }
+        }
+      }
+    },
+    "Its project folder is no longer where it was" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje klasörü artık eski yerinde yok"
+          }
+        }
+      }
+    },
+    "A newer iOS version of the same model is here. You need this one only if you still use a device on it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı modelin daha yeni iOS sürümü de burada. Bu, yalnızca hâlâ o sürümde bir cihazın varsa gerekir."
+          }
+        }
+      }
+    },
+    "Can be made or downloaded again" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden oluşturulabilir veya indirilebilir"
+          }
+        }
+      }
+    },
+    "You probably don't need it any more" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muhtemelen artık gerekmez"
+          }
+        }
+      }
+    },
+    "It comes back only if the old project folder or iOS version does." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca eski proje klasörü veya iOS sürümü geri gelirse yeniden oluşur."
+          }
+        }
+      }
+    },
+    "Your project folder isn't touched: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje klasörüne dokunulmaz: %@"
+          }
+        }
+      }
+    },
+    "%@ from project folders that are no longer there" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ eski yerinde olmayan projelerden"
+          }
+        }
+      }
+    },
+    "Project folders that are no longer there" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski yerinde olmayan projeler"
+          }
+        }
+      }
+    },
+    "Older iOS versions of the same model" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı modelin eski iOS sürümleri"
+          }
+        }
+      }
+    },
+    "Downloads again on your next build, without any changes you made" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki derlemede yeniden iner, elle yaptığın değişiklikler kaybolur"
+          }
+        }
+      }
+    },
+    "The source code in your project folder, your project settings and the archives you sent to the App Store." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje klasöründeki kaynak kodun, proje ayarların ve App Store'a gönderdiğin arşivler."
+          }
+        }
+      }
+    },
+    "Except packages that were taken offline." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yayından kalkmış paketler hariç."
+          }
+        }
+      }
+    },
+    "Anything you added or changed inside these folders yourself is deleted too, and doesn't come back." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu klasörlerin içine kendin eklediğin veya elle değiştirdiğin her şey de silinir ve geri gelmez."
           }
         }
       }
