@@ -1,0 +1,17 @@
+.DS_Store
+.build/
+.swiftpm/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# İmza dosyaları asla eklenmez
+*.p12
+*.p8
+*.cer
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile
+.env*

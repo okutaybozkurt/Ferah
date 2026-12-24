@@ -1,0 +1,2065 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {},
+    "%@ can be cleaned" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ temizlenebilir"
+          }
+        }
+      }
+    },
+    "%@ can be cleaned. You decide what gets deleted." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ temizlenebilir. Neyin silineceğine sen karar verirsin."
+          }
+        }
+      }
+    },
+    "%@ free" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ boş"
+          }
+        }
+      }
+    },
+    "%@ freed up" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yer açıldı"
+          }
+        }
+      }
+    },
+    "%@ is running (started by %@)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ açık (%2$@ başlatmış)."
+          }
+        }
+      }
+    },
+    "%@ is running." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ açık."
+          }
+        }
+      }
+    },
+    "%@ left over from projects that no longer exist" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ artık olmayan projelerden kalma"
+          }
+        }
+      }
+    },
+    "%@ of free space left" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ boş yerin kaldı"
+          }
+        }
+      }
+    },
+    "%@ selected" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seçili"
+          }
+        }
+      }
+    },
+    "%@ total" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam %@"
+          }
+        }
+      }
+    },
+    "%@ used, %@ free." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dolu, %2$@ boş."
+          }
+        }
+      }
+    },
+    "%@ was opened in the meantime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu sırada açıldı"
+          }
+        }
+      }
+    },
+    "%@ will be permanently deleted. This skips the Trash and can't be undone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kalıcı olarak silinir. Çöp Sepeti'ne gitmez, geri alınamaz."
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%lld days ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days ago"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün önce"
+          }
+        }
+      }
+    },
+    "%lld files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dosya"
+          }
+        }
+      }
+    },
+    "%lld folders with no record of their project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder with no record of its project"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders with no record of their project"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld klasör, hangi projeye ait olduğu yazmıyor"
+          }
+        }
+      }
+    },
+    "%lld items and details" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld parça ve ayrıntılar"
+          }
+        }
+      }
+    },
+    "%lld months ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months ago"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ay önce"
+          }
+        }
+      }
+    },
+    "%lld weeks ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks ago"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hafta önce"
+          }
+        }
+      }
+    },
+    "< 1 MB" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 MB'tan az"
+          }
+        }
+      }
+    },
+    "Afterwards" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonra"
+          }
+        }
+      }
+    },
+    "All known caches are empty." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilinen önbelleklerin hepsi boş."
+          }
+        }
+      }
+    },
+    "Allow Ferah in System Settings > General > Login Items." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları > Genel > Giriş Öğeleri'nden izin vermen gerekiyor."
+          }
+        }
+      }
+    },
+    "Allow in System Settings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları'nda izin ver"
+          }
+        }
+      }
+    },
+    "Already empty: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten boş: %@"
+          }
+        }
+      }
+    },
+    "Already gone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten silinmiş"
+          }
+        }
+      }
+    },
+    "An unknown app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilinmeyen bir uygulama"
+          }
+        }
+      }
+    },
+    "And at least this much can be cleaned" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve en az bu kadar temizlenebiliyorsa"
+          }
+        }
+      }
+    },
+    "Android Studio's Device Manager" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio'da Device Manager"
+          }
+        }
+      }
+    },
+    "Android emulator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android emülatörü"
+          }
+        }
+      }
+    },
+    "Apps, files, macOS" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamalar, dosyalar, macOS"
+          }
+        }
+      }
+    },
+    "At least %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En az %@"
+          }
+        }
+      }
+    },
+    "Builds without a name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adı bilinmeyen derlemeler"
+          }
+        }
+      }
+    },
+    "Can be cleaned" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temizlenebilir"
+          }
+        }
+      }
+    },
+    "Can't be deleted right now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi silinemez"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "Check Again" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden denetle"
+          }
+        }
+      }
+    },
+    "Check a cache on the right and it shows up here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağdan bir önbellek işaretle, burada görünsün."
+          }
+        }
+      }
+    },
+    "Checking sizes and open apps" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boyutlar ve açık uygulamalar denetleniyor"
+          }
+        }
+      }
+    },
+    "Cleaning %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ temizleniyor"
+          }
+        }
+      }
+    },
+    "About %@ free after cleaning" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temizlersen yaklaşık %@ boş yerin olur"
+          }
+        }
+      }
+    },
+    "Clean…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temizle…"
+          }
+        }
+      }
+    },
+    "Comes back when you open Spotify. Songs you downloaded may download again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify açılınca yeniden oluşur. İndirdiğin şarkılar yeniden inebilir."
+          }
+        }
+      }
+    },
+    "Copied again when you connect the iPhone, which takes a few minutes. Files for a version the iPhone no longer runs don't come back." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone'u bağlayınca yeniden kopyalanır, birkaç dakika sürer. iPhone o sürümde değilse eski sürümün dosyaları geri gelmez."
+          }
+        }
+      }
+    },
+    "Copies of Python packages downloaded with uv." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uv ile indirilen Python paketlerinin kopyaları."
+          }
+        }
+      }
+    },
+    "Copies of downloaded JavaScript packages." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen JavaScript paketlerinin kopyaları."
+          }
+        }
+      }
+    },
+    "Copies of downloaded Python packages." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen Python paketlerinin kopyaları."
+          }
+        }
+      }
+    },
+    "Copies of the packages npm downloaded." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "npm'in indirdiği paketlerin kopyaları."
+          }
+        }
+      }
+    },
+    "Copies of the packages pip downloaded." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pip'in indirdiği paketlerin kopyaları."
+          }
+        }
+      }
+    },
+    "Copies of the packages uv downloaded and uvx's temporary tools." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uv'nin indirdiği paketlerin kopyaları ve uvx'in geçici araçları."
+          }
+        }
+      }
+    },
+    "Couldn't be deleted." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silinemedi."
+          }
+        }
+      }
+    },
+    "Couldn't change this setting. Is Ferah in your Applications folder?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayar değiştirilemedi. Uygulama Uygulamalar klasöründe mi?"
+          }
+        }
+      }
+    },
+    "Couldn't check for open apps." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık uygulamalar denetlenemedi."
+          }
+        }
+      }
+    },
+    "Couldn't read" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunamadı"
+          }
+        }
+      }
+    },
+    "Couldn't read disk information" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk bilgisi okunamadı"
+          }
+        }
+      }
+    },
+    "Couldn't read free space" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş alan okunamadı"
+          }
+        }
+      }
+    },
+    "Delete %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete at least %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En az %@ silinsin mi?"
+          }
+        }
+      }
+    },
+    "Deleted" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silindi"
+          }
+        }
+      }
+    },
+    "Deleted, but free space didn't grow" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silindi, boş alan artmadı"
+          }
+        }
+      }
+    },
+    "Deleted, but the space gained couldn't be measured" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silindi, açılan yer ölçülemedi"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntılar"
+          }
+        }
+      }
+    },
+    "Disk %lld percent full" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk doluluğu yüzde %lld"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitti"
+          }
+        }
+      }
+    },
+    "Downloaded Android packages and build intermediates." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen Android paketleri ve derleme ara dosyaları."
+          }
+        }
+      }
+    },
+    "Downloads again on your first Android build, which is slow and needs internet. A package that was taken offline won't come back." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk Android derlemesinde yeniden iner, yavaş olur ve internet ister. Yayından kalkmış bir paket geri inmez."
+          }
+        }
+      }
+    },
+    "Downloads again when needed. You'll need internet, and a package that was taken offline won't come back." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerektiğinde yeniden iner, internet ister. Yayından kalkmış bir paket geri inmez."
+          }
+        }
+      }
+    },
+    "Elsewhere" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka yerde"
+          }
+        }
+      }
+    },
+    "Empty" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş"
+          }
+        }
+      }
+    },
+    "Everything else" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer her şey"
+          }
+        }
+      }
+    },
+    "Ferah deleted %@, but free space grew by less. A Time Machine backup may be holding on to the space for a while, or another app used some of it in the meantime." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferah %@ dosya sildi ama boş alan daha az arttı. Time Machine yedeği alanı bir süre tutuyor olabilir ya da başka bir uygulama bu sırada yer kullandı."
+          }
+        }
+      }
+    },
+    "Ferah deleted %@. Other apps freed the rest in the meantime." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferah %@ dosya sildi. Aradaki farkı bu sırada başka uygulamalar açtı."
+          }
+        }
+      }
+    },
+    "Ferah doesn't delete these." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferah bunları silmez."
+          }
+        }
+      }
+    },
+    "Files copied when you connect your iPhone to Xcode." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone'unu Xcode'a bağladığında kopyalanan dosyalar."
+          }
+        }
+      }
+    },
+    "For your information" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bilgi"
+          }
+        }
+      }
+    },
+    "Free space: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş alan %@"
+          }
+        }
+      }
+    },
+    "Free space: %@ before, %@ now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş alan: önce %1$@, şimdi %2$@"
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizle"
+          }
+        }
+      }
+    },
+    "Hides the contents" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçindekileri gizler"
+          }
+        }
+      }
+    },
+    "History" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş"
+          }
+        }
+      }
+    },
+    "Hold to Clean" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temizlemek için basılı tut"
+          }
+        }
+      }
+    },
+    "Intermediate files Xcode keeps to open your projects faster." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode'un projelerini hızlı açmak için sakladığı ara dosyalar."
+          }
+        }
+      }
+    },
+    "It stays open in the background for a while after a build. To close it now, run ./gradlew --stop in your project folder." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derlemeden sonra arka planda bir süre açık kalır. Hemen kapatmak için proje klasöründe ./gradlew --stop yaz."
+          }
+        }
+      }
+    },
+    "It's using this folder right now. Quit it and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu klasörü şu an kullanıyor. Kapatıp yeniden dene."
+          }
+        }
+      }
+    },
+    "Its project is no longer on this disk" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projesi artık diskte yok"
+          }
+        }
+      }
+    },
+    "Kept" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalır"
+          }
+        }
+      }
+    },
+    "Last changed: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son değişiklik: %@"
+          }
+        }
+      }
+    },
+    "Last scan %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son tarama %@"
+          }
+        }
+      }
+    },
+    "Last used: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son kullanım: %@"
+          }
+        }
+      }
+    },
+    "Left alone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokunulmaz"
+          }
+        }
+      }
+    },
+    "Left alone. Still running: %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokunulmadı: %@ açık."
+          }
+        }
+      }
+    },
+    "Left alone: a development build only deletes inside the test folder." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokunulmadı: geliştirme sürümü yalnızca deneme klasöründe siler."
+          }
+        }
+      }
+    },
+    "Left alone: couldn't check for open apps." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokunulmadı: açık uygulamalar denetlenemedi."
+          }
+        }
+      }
+    },
+    "Left alone: the folder changed after the scan. You can rescan and try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokunulmadı: klasör taramadan sonra değişmiş. Yeniden tarayıp deneyebilirsin."
+          }
+        }
+      }
+    },
+    "Left alone: you don't have permission for this folder." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokunulmadı: bu klasör için iznin yok."
+          }
+        }
+      }
+    },
+    "Manage in %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yönetmek için: %@"
+          }
+        }
+      }
+    },
+    "May hold data from apps you've tested." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçinde test ettiğin uygulamaların verileri olabilir."
+          }
+        }
+      }
+    },
+    "May hold your databases and project data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçinde veritabanların ve proje verilerin olabilir."
+          }
+        }
+      }
+    },
+    "Measuring" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ölçülüyor"
+          }
+        }
+      }
+    },
+    "Measuring the space you gained" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açılan yer ölçülüyor"
+          }
+        }
+      }
+    },
+    "Measuring what can be cleaned" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temizlenebilir alan ölçülüyor"
+          }
+        }
+      }
+    },
+    "No access" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erişim yok"
+          }
+        }
+      }
+    },
+    "Not recognized, so it stays: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanınmadığı için dokunulmayacak: %@"
+          }
+        }
+      }
+    },
+    "Nothing is deleted until you select it and confirm." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen seçip onaylamadan hiçbir şey silinmez."
+          }
+        }
+      }
+    },
+    "Nothing left to delete" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silinecek bir şey kalmamış"
+          }
+        }
+      }
+    },
+    "Nothing to Clean" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temizlenecek bir şey yok"
+          }
+        }
+      }
+    },
+    "Nothing was deleted" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey silinmedi"
+          }
+        }
+      }
+    },
+    "Notifications are turned off for Ferah, so it can't alert you." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimlere izin vermemişsin, bu yüzden haber veremem."
+          }
+        }
+      }
+    },
+    "Notify me when space runs low" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yer azalınca haber ver"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
+          }
+        }
+      }
+    },
+    "One moment" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir saniye"
+          }
+        }
+      }
+    },
+    "Open Dashboard" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panoyu aç"
+          }
+        }
+      }
+    },
+    "Open Notification Settings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirim ayarlarını aç"
+          }
+        }
+      }
+    },
+    "Open at login" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac açılınca başlat"
+          }
+        }
+      }
+    },
+    "Packages downloaded for Android builds." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android derlemeleri için indirilen paketler."
+          }
+        }
+      }
+    },
+    "Partly deleted, but free space didn't grow" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir kısmı silindi, boş alan artmadı"
+          }
+        }
+      }
+    },
+    "Partly deleted, but the space gained couldn't be measured" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir kısmı silindi, açılan yer ölçülemedi"
+          }
+        }
+      }
+    },
+    "Partly deleted, the rest is still there." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir kısmı silindi, kalanı duruyor."
+          }
+        }
+      }
+    },
+    "Pick something on the right to make room" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yer açmak için sağdan seç"
+          }
+        }
+      }
+    },
+    "Quit Android Studio." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android Studio'yu kapat."
+          }
+        }
+      }
+    },
+    "Quit Ferah" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamadan çık"
+          }
+        }
+      }
+    },
+    "Quit Spotify." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify'dan çık."
+          }
+        }
+      }
+    },
+    "Quit Xcode. If a build is running, let it finish." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode'u kapat; süren bir derleme varsa bitmesini bekle."
+          }
+        }
+      }
+    },
+    "Removed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silinir"
+          }
+        }
+      }
+    },
+    "Rescan" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden tara"
+          }
+        }
+      }
+    },
+    "Running: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ açık"
+          }
+        }
+      }
+    },
+    "Scanning" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taranıyor"
+          }
+        }
+      }
+    },
+    "Selected" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçtiklerin"
+          }
+        }
+      }
+    },
+    "Send a Test Notification" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örnek bildirim gönder"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar…"
+          }
+        }
+      }
+    },
+    "Shared build files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortak derleme dosyaları"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder'da göster"
+          }
+        }
+      }
+    },
+    "Show in list" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listede göster"
+          }
+        }
+      }
+    },
+    "Show in menu bar" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğunda göster"
+          }
+        }
+      }
+    },
+    "Shows the contents" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçindekileri gösterir"
+          }
+        }
+      }
+    },
+    "Something went wrong while reading this folder. Try rescanning." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasör okunurken bir hata oluştu. Yeniden taramayı dene."
+          }
+        }
+      }
+    },
+    "Stop whatever you started with npm." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "npm ile başlattığın işi durdur."
+          }
+        }
+      }
+    },
+    "Stop whatever you started with uv." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uv ile başlattığın işi durdur."
+          }
+        }
+      }
+    },
+    "System files copied from your iPhone to Xcode." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone'undan Xcode'a kopyalanan sistem dosyaları."
+          }
+        }
+      }
+    },
+    "Temporary copies of the songs you play." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlediğin şarkıların geçici kopyaları."
+          }
+        }
+      }
+    },
+    "Temporary files that pile up while you listen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlerken biriken geçici dosyalar."
+          }
+        }
+      }
+    },
+    "Test " : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneme "
+          }
+        }
+      }
+    },
+    "The iPhone itself, everything on it and your projects." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone'un kendisi, içindeki her şey ve projelerin."
+          }
+        }
+      }
+    },
+    "The node_modules folders in your projects and the tools you installed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projelerindeki node_modules klasörleri ve kurduğun araçlar."
+          }
+        }
+      }
+    },
+    "The virtual environments in your projects and the tools you installed with uv." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projelerindeki sanal ortamlar ve uv ile kurduğun araçlar."
+          }
+        }
+      }
+    },
+    "These may hold real data, so they can't be deleted here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçlerinde gerçek veri olabilir, buradan silinmez."
+          }
+        }
+      }
+    },
+    "These won't be deleted right now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunlar şimdi silinmeyecek"
+          }
+        }
+      }
+    },
+    "This folder can't be read, or its contents have changed." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu klasör okunamıyor ya da içeriği değişmiş."
+          }
+        }
+      }
+    },
+    "This folder points somewhere else. For safety, it won't be deleted." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu klasör başka bir yere yönlendirilmiş. Güvenlik için silinmez."
+          }
+        }
+      }
+    },
+    "This takes a few seconds" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birkaç saniye sürer"
+          }
+        }
+      }
+    },
+    "Used by all projects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm projeler kullanır"
+          }
+        }
+      }
+    },
+    "Wait for the current Python install to finish." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süren Python kurulumunun bitmesini bekle."
+          }
+        }
+      }
+    },
+    "When free space is below" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş alan şunun altındaysa"
+          }
+        }
+      }
+    },
+    "When this is off, open Ferah from the Dock. It keeps running after you close the window and tells you when space runs low." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapalıyken Ferah'a Dock'tan ulaşırsın. Pencereyi kapatsan da arka planda çalışır ve yer azalınca haber verir."
+          }
+        }
+      }
+    },
+    "Whole disk" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam disk"
+          }
+        }
+      }
+    },
+    "Xcode builds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode derlemeleri"
+          }
+        }
+      }
+    },
+    "Xcode, under Window > Devices and Simulators" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode'da Window > Devices and Simulators"
+          }
+        }
+      }
+    },
+    "You'll be notified at most once a week. Nothing is ever deleted automatically." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirim en fazla haftada bir gelir. Hiçbir şey kendiliğinden silinmez."
+          }
+        }
+      }
+    },
+    "You've cleaned %@ with Ferah so far." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferah ile şimdiye kadar %@ temizledin."
+          }
+        }
+      }
+    },
+    "Your Mac has %@ more room to breathe" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac'in %@ daha ferah"
+          }
+        }
+      }
+    },
+    "Your account, playlists and liked songs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabın, çalma listelerin ve beğendiklerin."
+          }
+        }
+      }
+    },
+    "Your installed Python packages and virtual environments." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulu Python paketlerin ve sanal ortamların."
+          }
+        }
+      }
+    },
+    "Your projects, the Android SDK and your Gradle settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projelerin, Android SDK ve Gradle ayarların."
+          }
+        }
+      }
+    },
+    "Your source code, project settings and the archives you sent to the App Store." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaynak kodun, proje ayarların ve App Store'a gönderdiğin arşivler."
+          }
+        }
+      }
+    },
+    "added or changed after you confirmed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "onaydan sonra eklenmiş veya değişmiş"
+          }
+        }
+      }
+    },
+    "couldn't check for open apps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "açık uygulamalar denetlenemedi"
+          }
+        }
+      }
+    },
+    "free" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "boş"
+          }
+        }
+      }
+    },
+    "iOS simulators" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS simülatörleri"
+          }
+        }
+      }
+    },
+    "iPhone support files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone destek dosyaları"
+          }
+        }
+      }
+    },
+    "macOS doesn't let Ferah read this folder." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bu klasörü okumama izin vermiyor."
+          }
+        }
+      }
+    },
+    "more than %lld years ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "more than a year ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "more than %lld years ago"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld yıldan uzun süre önce"
+          }
+        }
+      }
+    },
+    "new files appeared during deletion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "silinirken yeni dosyalar eklendi"
+          }
+        }
+      }
+    },
+    "permission denied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "izin verilmedi"
+          }
+        }
+      }
+    },
+    "the folder changed, so it was left alone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klasör değişmiş, dokunulmadı"
+          }
+        }
+      }
+    },
+    "the folder couldn't be read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klasör okunamadı"
+          }
+        }
+      }
+    },
+    "the folder was moved during deletion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klasör silinirken taşındı"
+          }
+        }
+      }
+    },
+    "today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bugün"
+          }
+        }
+      }
+    },
+    "wasn't there when you confirmed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "onay ekranındaki ölçümde yoktu"
+          }
+        }
+      }
+    },
+    "yesterday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dün"
+          }
+        }
+      }
+    },
+    "Build intermediates, downloaded Swift packages, the search index, old build logs and test reports." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derlenmiş ara dosyalar, indirilen Swift paketleri, arama dizini, eski derleme kayıtları ve test raporları."
+          }
+        }
+      }
+    },
+    "Comes back when you build again. The first build is slow and downloads Swift packages again. Old logs and test reports don't come back." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeyi yeniden derleyince oluşur. İlk derleme yavaş olur ve Swift paketlerini yeniden indirir. Eski kayıtlar ve test raporları geri gelmez."
+          }
+        }
+      }
+    },
+    "Downloads again when needed. You'll need internet, and a package that was taken offline won't come back. If you set uv to link packages (symlink), reinstall your virtual environments." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerektiğinde yeniden iner, internet ister. Yayından kalkmış bir paket geri inmez. uv'yi paketlere bağlantı verecek şekilde (symlink) ayarladıysan sanal ortamlarını yeniden kurman gerekir."
+          }
+        }
+      }
+    },
+    "At least %@ can be cleaned" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En az %@ temizlenebilir"
+          }
+        }
+      }
+    },
+    "Some caches couldn't be read" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazı önbellekler okunamadı"
+          }
+        }
+      }
+    },
+    "Couldn't be read, so not counted in full: %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunamadığı için tam sayılmayan: %@."
+          }
+        }
+      }
+    },
+    "%@ freed up, but not everything was deleted" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yer açıldı, ama her şey silinmedi"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

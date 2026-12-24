@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test --package-path FerahCore
+      - name: Build
+        run: |
+          xcodebuild -project Ferah.xcodeproj -scheme Ferah -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/dd" -quiet build CODE_SIGNING_ALLOWED=NO
+      - name: Check that the string catalog is up to date
+        run: |
+          ./scripts/metinler.sh
+          git diff --exit-code App/Localizable.xcstrings

@@ -1,0 +1,119 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		FE0000000000000000000001 /* FerahCore in Frameworks */ = {isa = PBXBuildFile; productRef = FE0000000000000000000002 /* FerahCore */; };
+		FE0000000000000000000003 /* Ferah.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ferah.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FE0000000000000000000004 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		FE0000000000000000000005 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (FE0000000000000000000001, ); runOnlyForDeploymentPostprocessing = 0; };
+		FE0000000000000000000006 = {isa = PBXGroup; children = (FE0000000000000000000004 /* App */, FE0000000000000000000007 /* Products */, ); sourceTree = "<group>"; };
+		FE0000000000000000000007 /* Products */ = {isa = PBXGroup; children = (FE0000000000000000000003 /* Ferah.app */, ); name = Products; sourceTree = "<group>"; };
+		FE0000000000000000000008 /* Ferah */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FE0000000000000000000009;
+			buildPhases = (FE000000000000000000000A /* Sources */, FE0000000000000000000005 /* Frameworks */, FE000000000000000000000B /* Resources */, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (FE0000000000000000000004 /* App */, );
+			name = Ferah;
+			packageProductDependencies = (FE0000000000000000000002 /* FerahCore */, );
+			productName = Ferah;
+			productReference = FE0000000000000000000003 /* Ferah.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FE000000000000000000000C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2660; };
+			buildConfigurationList = FE000000000000000000000D;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, tr, Base, );
+			mainGroup = FE0000000000000000000006;
+			packageReferences = (FE000000000000000000000E /* FerahCore */, );
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FE0000000000000000000007 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (FE0000000000000000000008 /* Ferah */, );
+		};
+		FE000000000000000000000A /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		FE000000000000000000000B /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		FE000000000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		FE0000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		FE0000000000000000000011 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = yerel.ferah.gelistirme;
+				PRODUCT_NAME = Ferah;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+			};
+			name = Debug;
+		};
+		FE0000000000000000000012 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = yerel.ferah;
+				PRODUCT_NAME = Ferah;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+			};
+			name = Release;
+		};
+		FE0000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (FE0000000000000000000011 /* Debug */, FE0000000000000000000012 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FE000000000000000000000D = {isa = XCConfigurationList; buildConfigurations = (FE000000000000000000000F /* Debug */, FE0000000000000000000010 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FE000000000000000000000E /* FerahCore */ = {isa = XCLocalSwiftPackageReference; relativePath = FerahCore; };
+		FE0000000000000000000002 /* FerahCore */ = {isa = XCSwiftPackageProductDependency; productName = FerahCore; };
+	};
+	rootObject = FE000000000000000000000C /* Project object */;
+}
