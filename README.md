@@ -12,13 +12,13 @@ A small macOS app that frees disk space by clearing seven developer caches, and 
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
 <p align="center">
-  <a href="docs/launch.mp4">
+  <a href="docs/launch.mp4?raw=true">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/launch-poster.png">
       <img src="docs/launch.webp" width="100%" alt="Launch video: caches pile up on a ring, the ring becomes the Ferah icon, then the app shows what fills the disk, lets you pick caches, explains what goes and what stays, and shows the space gained">
     </picture>
   </a>
-  <br><sub>The real app with made-up data. Click for the full-quality video (23 seconds, no sound).</sub>
+  <br><sub>The real app with made-up data. Click to download it in 1080p (23 seconds, no sound).</sub>
 </p>
 
 ![Ferah's dashboard: the ring on the left is zoomed in on the cleanable space, the list of caches is on the right](docs/list.png)
