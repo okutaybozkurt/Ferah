@@ -6,6 +6,16 @@
 
 Yedi geliştirici önbelleğini temizleyip Mac'inde yer açan, başka hiçbir şeye dokunmayan küçük bir uygulama. Silmeden önce her birinin ne olduğunu açıklar. Önbelleği kullanan araç açıkken silmeyi reddeder.
 
+<p align="center">
+  <a href="docs/tr/launch.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/tr/launch-poster.png">
+      <img src="docs/tr/launch.webp" width="100%" alt="Tanıtım videosu: önbellekler bir halkada birikir, halka Ferah simgesine dönüşür, ardından uygulama diskin neyle dolduğunu gösterir, seçtirir, ne silinip ne kalacağını açıklar ve kazanılan yeri gösterir">
+    </picture>
+  </a>
+  <br><sub>Uygulamanın kendisi, uydurma verilerle. Tam kalitede izlemek için tıkla (23 saniye, sessiz).</sub>
+</p>
+
 ![Ferah'ın panosu: solda temizlenebilir alana yakınlaşmış halka, sağda önbellek listesi](docs/tr/list.png)
 
 - **Pano:** Uygulamayı açınca gelen pencere. Soldaki halka diskin tamamıdır ve sen seçtikçe ne kadar yer açılacağını gösterir. Halkanın bir bölümüne ya da altındaki satıra basınca o bölüm büyür ve içindekiler görünür. Oradan bir önbelleğe basınca sağdaki liste ona kayar.
