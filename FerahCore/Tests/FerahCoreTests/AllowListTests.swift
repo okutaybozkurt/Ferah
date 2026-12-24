@@ -94,7 +94,7 @@ struct AllowListTests {
                 #expect(!target.covers(name), "\(kind): \(name)")
             }
         }
-        // Adları doğrulanamayan tek tür; README'de sınır olarak yazılıdır.
+        // Adları doğrulanamayan tek tür; docs/safety.md'de sınır olarak yazılıdır.
         #expect(CacheKind.allCases.filter { $0.definition.nameRule == nil } == [.spotify])
     }
 
