@@ -107,6 +107,17 @@ struct ScannerTests {
         #expect(CleanupEngine(home: fake.home, inspector: FakeInspector()).review(row.parts).map(\.canClean) == [false])
     }
 
+    @Test("İçi görülemeyen iPhone klasörü '0 MB' değil, erişim yok")
+    func reportsClosedDeviceSupport() {
+        let folder = "Library/Developer/Xcode/iOS DeviceSupport/17.2 (21C62)"
+        fake.file("\(folder)/Symbols/a")
+        fake.chmod(folder, 0o444)
+        let row = fake.scan(.deviceSupport)
+        #expect(row.unrecognized.isEmpty)
+        #expect(row.size.unreadable > 0 && row.size.text == "No access")
+        #expect(row.parts.map(\.isSelectable) == [false])
+    }
+
     @Test("Bağlantının arkasındaki proje silinmiş sayılmaz")
     func linkedProjectIsNotGone() {
         // Harici diskteki proje klasörüne kısayol; disk takılı değil.
@@ -312,7 +323,14 @@ struct ScannerTests {
         project("ic-\(suffix)", workspace: fake.path("\(derived)/Uretilen-\(suffix)/SourcePackages/checkouts/paket/ic.xcodeproj"))
         let parts = fake.scan(.xcodeBuilds).parts
         #expect(parts.count == 3 && parts.allSatisfy { !$0.isOrphan })
-        #expect(parts.filter { $0.projectPath != nil }.map(\.title) == ["uretilen"])
+        #expect(parts.filter { !$0.isProjectInCache }.map(\.title) == ["uretilen"])
+        // Uyarı, projeyi içinde tutan parçada da çıkar ve o parça hiçbir zaman önerilmez.
+        let holder = try #require(parts.first { $0.title == "uretilen" })
+        #expect(holder.containedProjects.count == 2 && holder.containedProjects.allSatisfy { $0.hasSuffix("/checkouts/paket") })
+        #expect(holder.advice() == nil)
+        #expect(parts.filter { $0.title != "uretilen" }.allSatisfy { $0.containedProjects.isEmpty })
+        // Paketin yazılı yolu klasörün kendisidir, üst klasörü değil.
+        #expect(parts.allSatisfy { $0.projectPath?.hasSuffix("/checkouts") == false })
     }
 
     @Test("Öneri yalnızca gerçekten boşta kalanları içerir")

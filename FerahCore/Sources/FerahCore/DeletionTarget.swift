@@ -96,9 +96,13 @@ public struct DeletionTarget: Sendable, Hashable {
         return definition.contents.firstIndex { $0.folders.contains(known) } ?? definition.contents.count - 1
     }
 
-    /// Adının yanında içi de aracın kendi klasörüne benziyor mu?
-    func isRecognized(_ handle: DirectoryHandle) -> Bool {
-        kind.definition.nameRule?.marker.map(handle.hasFolder) ?? true
+    /// Adının yanında içi de aracın kendi klasörüne benziyor mu? Dosya veya bağlantı, klasörün yerini tutmaz.
+    func isRecognized(_ handle: DirectoryHandle) throws(PathGuardError) -> Bool {
+        guard let marker = kind.definition.nameRule?.marker else { return true }
+        let type = handle.type(of: marker)
+        // İçi görülemeyen klasör "tanınmadı" diye gizlenmez, "erişim yok" diye gösterilir.
+        if type == .unknown { throw .noAccess }
+        return type == .folder
     }
 
     public var components: [String] {

@@ -41,7 +41,10 @@ struct ConfirmScreen: View {
                                     model: model, part: item.part, showsName: group.kind.definition.layout == .perFolder, showsContents: hasContents
                                 )
                             }
-                            FactList(definition: group.kind.definition, showsOnlyKept: hasContents).padding(.top, 2)
+                            // Önbelleğin içinde duran bir proje varsa "kaynak kodun kalır" denemez.
+                            if !group.items.contains(where: { $0.part.isProjectInCache || !$0.part.containedProjects.isEmpty }) {
+                                FactList(definition: group.kind.definition, showsOnlyKept: hasContents).padding(.top, 2)
+                            }
                             FolderLink(model: model, kind: group.kind)
                         }
                     }
@@ -87,7 +90,7 @@ private struct LossSummary: View {
                 if let contents = contents[fate] { row(fate, contents) }
             }
             // Koşulsuz: hangi tür seçilirse seçilsin doğrudur.
-            Text("Anything you added or changed inside these folders yourself is deleted too, and doesn't come back.")
+            Text("Files you added or changed inside the tools' own folders are deleted too, and don't come back.")
                 .font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
@@ -152,10 +155,18 @@ private struct ConfirmedPart: View {
                     FinderButton(urls: model.folderURLs(part))
                 }
                 if let project = part.projectPath, !part.isOrphan {
-                    Text("Your project folder isn't touched: \(project)")
-                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Group {
+                        if part.isProjectInCache {
+                            Text("Careful: this project itself is inside a cache folder, \(project). If you delete that folder, the project goes too.")
+                                .foregroundStyle(.orange)
+                        } else {
+                            Text("Your project folder isn't touched: \(project)").foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.caption).fixedSize(horizontal: false, vertical: true)
                 }
             }
+            ContainedProjects(part: part)
             if !showsName || part.folderNames != [part.title], let advice = part.advice() {
                 AdviceText(advice: advice).font(.caption)
             }
@@ -175,7 +186,7 @@ private struct WaitingSection: View {
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: "\(item.part.title), \(item.part.size.text)").fontWeight(.medium)
-                    if !item.part.isSelectable {
+                    if !item.part.isSelectable || item.isUnavailable {
                         Text("This folder can't be read, or its contents have changed.").foregroundStyle(.secondary)
                     }
                     if item.checkFailed {

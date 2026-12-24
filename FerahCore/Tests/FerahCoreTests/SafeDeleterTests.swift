@@ -320,10 +320,13 @@ struct SafeDeleterTests {
         fake.file("Library/Caches/pip/http/urun/a")
         fake.file("Library/Caches/pip/http/kilit/b")
         fake.file("Library/Caches/pip/http/kalan/c")
+        fake.file("Library/Caches/pip/http/acik/d")
         let approved = scanned(pip)
         #expect(rename(fake.path("Library/Caches/pip/http/urun"), fake.path("Library/Caches/pip/http/sakla")) == 0)
         fake.chmod("Library/Caches/pip/http/kilit", 0o500)
-        #expect(try SafeDeleter(home: fake.home).delete(approved).failures == 2)
+        fake.chmod("Library/Caches/pip/http/acik", 0o700)   // hâlâ yazılabilir, ama onaylanan hali değil
+        #expect(try SafeDeleter(home: fake.home).delete(approved).failures == 3)
+        #expect(fake.exists("Library/Caches/pip/http/acik/d"))
         #expect(fake.exists("Library/Caches/pip/http/sakla/a"))
         #expect(fake.exists("Library/Caches/pip/http/kilit/b") && fake.mode("Library/Caches/pip/http/kilit") == 0o500)
         #expect(!fake.exists("Library/Caches/pip/http/kalan"))
@@ -341,6 +344,32 @@ struct SafeDeleterTests {
         #expect(try SafeDeleter(home: fake.home).delete(approved).failures == 1)
         #expect(!fake.exists("Library/Caches/pip/http/kilit/a") && fake.exists("Library/Caches/pip/http/kilit/b"))
         #expect(fake.mode("Library/Caches/pip/http/kilit") == 0o550)
+    }
+
+    @Test("Silme sürerken salt okunur yapılan klasör açılmaz")
+    func respectsPermissionsChangedMidway() throws {
+        for index in 0..<20 { fake.file("Library/Caches/pip/http/ic/f\(index)") }
+        let folder = fake.path("Library/Caches/pip/http/ic")
+        var deleter = SafeDeleter(home: fake.home)
+        deleter.willRemove = { _ in
+            if (try? FileManager.default.contentsOfDirectory(atPath: folder).count) == 15 { Darwin.chmod(folder, 0o500) }
+        }
+        #expect(try deleter.delete(scanned(pip)).failures > 0)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder).count == 15)
+        #expect(fake.mode("Library/Caches/pip/http/ic") == 0o500)
+    }
+
+    @Test("Ferah'ın açtığı klasörün izni bu arada değiştirildiyse eskisi geri konmaz")
+    func doesNotUndoNewerPermissions() throws {
+        for index in 0..<20 { fake.file("Library/Caches/pip/http/ic/f\(index)") }
+        let folder = fake.path("Library/Caches/pip/http/ic")
+        fake.chmod("Library/Caches/pip/http/ic", 0o555)
+        var deleter = SafeDeleter(home: fake.home)
+        deleter.willRemove = { _ in
+            if (try? FileManager.default.contentsOfDirectory(atPath: folder).count) == 15 { Darwin.chmod(folder, 0o500) }
+        }
+        #expect(try deleter.delete(scanned(pip)).failures > 0)
+        #expect(fake.mode("Library/Caches/pip/http/ic") == 0o500)
     }
 
     @Test(".DS_Store ayrıcalığı aynı dosyanın öbür adına geçmez")

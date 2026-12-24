@@ -54,6 +54,6 @@ You can also [build it yourself or try it with fake files](CONTRIBUTING.md).
 
 - Deletion is permanent. Files skip the Trash.
 - Your own files or edits inside a tool's cache folders are deleted with them.
-- Ferah is new. An AI model from another vendor reviewed the deletion code seven times and never approved it. Its valid findings were fixed or listed, and the latest fixes have not been reviewed. Read [how deletion works and its limits](docs/safety.md).
+- Ferah is new. An AI model from another vendor reviewed the deletion code nine times and never approved it. The last review reported no loss of unapproved data, only wrong information on screen. Its valid findings were fixed or listed, and the latest fixes have not been reviewed. Read [how deletion works and its limits](docs/safety.md).
 
 [Contributing](CONTRIBUTING.md) · [Report a problem](https://github.com/okutaybozkurt/Ferah/issues) · [MIT license](LICENSE)

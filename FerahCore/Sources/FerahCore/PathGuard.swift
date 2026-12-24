@@ -43,21 +43,17 @@ final class DirectoryHandle {
         return fstat(fd, &info) == 0 ? info : nil
     }
 
-    func type(of name: String) -> EntryType {
+    /// `nil`: bu adda bir şey yok. Bakılamıyorsa yok sayılmaz, `.unknown` döner.
+    func type(of name: String) -> EntryType? {
         var info = stat()
-        return fstatat(fd, name, &info, AT_SYMLINK_NOFOLLOW) == 0 ? info.type : .unknown
+        if fstatat(fd, name, &info, AT_SYMLINK_NOFOLLOW) == 0 { return info.type }
+        return errno == ENOENT ? nil : .unknown
     }
 
     /// Bu klasörün içinde, verilen adda şu an duran şeyin kimliği.
     func identity(of name: String) -> FolderIdentity? {
         var info = stat()
         return fstatat(fd, name, &info, AT_SYMLINK_NOFOLLOW) == 0 ? FolderIdentity(info) : nil
-    }
-
-    /// Bu adda gerçek bir klasör var mı? Dosya veya sembolik bağlantı sayılmaz.
-    func hasFolder(_ name: String) -> Bool {
-        var info = stat()
-        return fstatat(fd, name, &info, AT_SYMLINK_NOFOLLOW) == 0 && info.st_mode & S_IFMT == S_IFDIR
     }
 
     /// Çekirdeğin bu klasör için bildirdiği gerçek yol.

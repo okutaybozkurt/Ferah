@@ -262,8 +262,19 @@ struct CleanupTests {
         fake.file("\(folder)/kaynak.swift")
         let shown = engine().review(parts)
         #expect(shown.map(\.canClean) == [false])
-        _ = await engine().clean(shown.map(\.part))
+        // Kaç kez "Yeniden denetle"ye basılırsa basılsın kabul edilmez.
+        var again = shown
+        for _ in 0..<3 {
+            again = engine().recheck(again)
+            #expect(again.map(\.canClean) == [false])
+        }
+        again = engine().review(again.map(\.part))
+        #expect(again.map(\.canClean) == [false])
+        _ = await engine().clean(again.map(\.part))
         #expect(fake.exists("\(folder)/kaynak.swift") && fake.exists("Kenara/Build/x"))
+        // Asıl klasör yerine dönerse yeniden seçilebilir.
+        #expect(rename(fake.path(folder), fake.path("Yabanci")) == 0 && rename(fake.path("Kenara"), fake.path(folder)) == 0)
+        #expect(engine().recheck(again).map(\.canClean) == [true])
     }
 
     @Test("Onayda 'projesi yok' ve 'daha yenisi var' bilgileri tazelenir")
@@ -303,7 +314,84 @@ struct CleanupTests {
         #expect(!result.isComplete)
         #expect(fake.exists("Library/Caches/pip/http/degerli") && !fake.exists("Library/Caches/pip/http/a"))
         #expect(!fake.exists("Library/Caches/com.spotify.client/Data"))
-        #expect(engine(FakeInspector(isUnavailable: true)).recheck(again).map(\.canClean) == [false, false])
+    }
+
+    @Test("Açık uygulamalar bir an öğrenilemezse onaydaki ölçüm yine korunur")
+    func failedCheckKeepsTheConfirmedMeasurement() async throws {
+        fake.file("Library/Caches/pip/http/a")
+        let shown = engine().review(fake.scan(.pip).parts)
+        fake.file("Library/Caches/pip/http/degerli")
+        let failed = engine(FakeInspector(isUnavailable: true)).recheck(shown)
+        #expect(failed.map(\.canClean) == [false])
+        let recovered = engine().recheck(failed)
+        #expect(recovered.map(\.canClean) == [true] && recovered.first?.part == shown.first?.part)
+        _ = await engine().clean(recovered.map(\.part))
+        #expect(fake.exists("Library/Caches/pip/http/degerli") && !fake.exists("Library/Caches/pip/http/a"))
+    }
+
+    @Test("'Yeniden denetle' kaybolanı düşürür, okunamayanı bekletir, onaydaki ölçümü unutmaz")
+    func recheckNoticesWhatHappenedMeanwhile() async throws {
+        let derived = "Library/Developer/Xcode/DerivedData"
+        fake.file("Library/Caches/pip/http/a")
+        fake.file(".npm/_cacache/content-v2/a")
+        fake.file("\(derived)/ModuleCache.noindex/x")
+        fake.file("\(derived)/SDKStatCaches.noindex/x")
+        let shown = engine().review([CacheKind.pip, .npm, .xcodeBuilds].flatMap { fake.scan($0).parts })
+        #expect(shown.map(\.canClean) == [true, true, true])
+
+        try FileManager.default.removeItem(atPath: fake.path(".npm/_cacache"))
+        try FileManager.default.removeItem(atPath: fake.path("\(derived)/SDKStatCaches.noindex"))
+        fake.file("Library/Caches/pip/http/degerli")
+        fake.chmod("Library/Caches/pip", 0)
+        let closed = engine().recheck(shown)
+        #expect(closed.map(\.part.title) == ["pip", "Shared build files"])
+        #expect(closed.map(\.canClean) == [false, true])
+        #expect(closed.last?.part.folderNames == ["ModuleCache.noindex"])
+
+        fake.chmod("Library/Caches/pip", 0o755)
+        let opened = engine().recheck(closed)
+        #expect(opened.map(\.canClean) == [true, true])
+        _ = await engine().clean(opened.map(\.part))
+        #expect(fake.exists("Library/Caches/pip/http/degerli") && !fake.exists("Library/Caches/pip/http/a"))
+    }
+
+    @Test("Onay beklerken yeniden derlenen proje artık önerilmez")
+    func recheckSeesNewActivity() throws {
+        let folder = "Library/Developer/Xcode/DerivedData/App-aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        let longAgo = Date.now.addingTimeInterval(-40 * 86_400)
+        fake.folder("Desktop/app")
+        fake.file("\(folder)/Build/x")
+        let info: NSDictionary = ["WorkspacePath": fake.path("Desktop/app/app.xcodeproj"), "LastAccessedDate": longAgo]
+        info.write(toFile: fake.path("\(folder)/info.plist"), atomically: true)
+        for file in ["Build/x", "info.plist"] {
+            try FileManager.default.setAttributes([.modificationDate: longAgo], ofItemAtPath: fake.path("\(folder)/\(file)"))
+        }
+        var selection = Selection()
+        selection.add(Suggestion(rows: [fake.scan(.xcodeBuilds)]))
+        let shown = selection.reconcile(engine().review(fake.scan(.xcodeBuilds).parts))
+        #expect(shown.first?.part.advice() == .unused)
+        fake.file("\(folder)/Build/yeni")
+        let again = engine().recheck(shown)
+        #expect(again.first?.part.advice() == .inUse && again.first?.part.folders == shown.first?.part.folders)
+        #expect(selection.reconcile(again).isEmpty && selection.isEmpty)
+    }
+
+    @Test("'Yeniden denetle' öneriyi tazeler, ölçümü değil")
+    func recheckRefreshesAdviceOnly() throws {
+        let support = "Library/Developer/Xcode/iOS DeviceSupport"
+        for folder in ["iPhone18,3 26.0 (23A1)", "iPhone18,3 27.0 (24A1)"] {
+            let file = fake.file("\(support)/\(folder)/Symbols/a")
+            try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-20 * 86_400)], ofItemAtPath: file)
+        }
+        var selection = Selection()
+        selection.add(Suggestion(rows: [fake.scan(.deviceSupport)]))
+        let shown = selection.reconcile(engine().review(fake.scan(.deviceSupport).parts.filter(selection.contains)))
+        #expect(shown.map(\.part.isSuperseded) == [true])
+        try FileManager.default.removeItem(atPath: fake.path("\(support)/iPhone18,3 27.0 (24A1)"))
+        let again = engine().recheck(shown)
+        #expect(again.map(\.part.isSuperseded) == [false])
+        #expect(again.first?.part.folders == shown.first?.part.folders)
+        #expect(selection.reconcile(again).isEmpty)
     }
 
     @Test("Öneriden işaretlenip artık önerilmeyen parça onaya çıkmaz")

@@ -59,8 +59,10 @@ public struct ReviewedPart: Identifiable, Equatable, Sendable {
     public let blockers: [Blocker]
     /// Açık uygulamalar öğrenilemediyse güvenli taraf: silinmez.
     public let checkFailed: Bool
+    /// "Yeniden denetle"de klasör okunamadı veya yerinde başkası vardı; onaydaki ölçüm yine de unutulmaz.
+    public var isUnavailable = false
     public var id: String { part.id }
-    public var canClean: Bool { blockers.isEmpty && !checkFailed && part.isSelectable }
+    public var canClean: Bool { blockers.isEmpty && !checkFailed && !isUnavailable && part.isSelectable }
 }
 
 public struct CleanupEngine: Sendable {
@@ -83,23 +85,37 @@ public struct CleanupEngine: Sendable {
     /// Onaydan hemen önce boyutları yeniden ölçer ve açık uygulamaları denetler.
     /// Bu arada tamamen kaybolan parça listeden düşer.
     public func review(_ parts: [CachePart]) -> [ReviewedPart] {
-        let scanner = Scanner(home: home)
-        // Yalnızca seçilen klasör değil bütün tür taranır: "daha yenisi var" ve "projesi yok" bilgileri de tazelenmeli.
-        let rows = Dictionary(uniqueKeysWithValues: Set(parts.flatMap(\.targets).map(\.kind)).map { ($0, scanner.scan($0)) })
-        return parts.compactMap { part in part.targets.first.flatMap { rows[$0.kind] }.flatMap { part.refreshed(from: $0, in: home) } }.map { part in
-            let blockers = part.targets.first.flatMap { try? self.blockers(for: $0.kind, targets: part.targets) }
-            return ReviewedPart(part: part, blockers: blockers ?? [], checkFailed: blockers == nil)
+        let rows = freshRows(for: parts)
+        return parts.compactMap { part in Self.row(of: part, in: rows).flatMap { part.refreshed(from: $0, in: home) } }.map(checked)
+    }
+
+    /// "Yeniden denetle": yalnızca çalışan bir aracı bekleyenler (araç hâlâ yazıyordu) ve okunamayanlar yeniden ölçülür.
+    /// Ötekilerin ölçümü ekrandaki gibi kalır, yoksa bu arada içlerine giren bir dosya da onaylanmış sayılırdı.
+    public func recheck(_ items: [ReviewedPart]) -> [ReviewedPart] {
+        let rows = freshRows(for: items.map(\.part))
+        return items.compactMap { item in
+            // Tamamen kaybolan parça burada da listeden düşer.
+            guard let fresh = Self.row(of: item.part, in: rows).flatMap({ item.part.refreshed(from: $0, in: home) }) else { return nil }
+            guard item.blockers.isEmpty, item.part.isSelectable else { return checked(fresh) }
+            var result = checked(fresh.isSelectable ? fresh.keepingMeasurement(of: item.part) : item.part)
+            result.isUnavailable = !fresh.isSelectable
+            return result
         }
     }
 
-    /// "Yeniden denetle": yalnızca bekleyenleri yeniden ölçer. Hazır olanların ölçümü ilk onaydaki gibi kalır,
-    /// yoksa ekran açıkken içlerine giren bir dosya da onaylanmış sayılırdı.
-    public func recheck(_ items: [ReviewedPart]) -> [ReviewedPart] {
-        items.flatMap { item -> [ReviewedPart] in
-            guard item.canClean, let kind = item.part.targets.first?.kind else { return review([item.part]) }
-            let blockers = try? self.blockers(for: kind, targets: item.part.targets)
-            return [ReviewedPart(part: item.part, blockers: blockers ?? [], checkFailed: blockers == nil)]
-        }
+    /// Yalnızca seçilen klasör değil bütün tür taranır: "daha yenisi var" ve "projesi yok" bilgileri de tazelenmeli.
+    private func freshRows(for parts: [CachePart]) -> [CacheKind: CacheRow] {
+        let scanner = Scanner(home: home)
+        return Dictionary(uniqueKeysWithValues: Set(parts.flatMap(\.targets).map(\.kind)).map { ($0, scanner.scan($0)) })
+    }
+
+    private static func row(of part: CachePart, in rows: [CacheKind: CacheRow]) -> CacheRow? {
+        part.targets.first.flatMap { rows[$0.kind] }
+    }
+
+    private func checked(_ part: CachePart) -> ReviewedPart {
+        let blockers = part.targets.first.flatMap { try? self.blockers(for: $0.kind, targets: part.targets) }
+        return ReviewedPart(part: part, blockers: blockers ?? [], checkFailed: blockers == nil)
     }
 
     /// Yalnızca kullanıcının onay ekranında gördüğü parçalarla çağrılır.

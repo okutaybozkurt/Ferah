@@ -54,6 +54,6 @@ macOS 26 gerekir. Uygulama imzalı ve Apple'ın zararlı yazılım taramasından
 
 - Silme kalıcıdır. Dosyalar Çöp Sepeti'ne gitmez.
 - Araçların önbellek klasörlerinin içindeki kendi dosyaların ve değişikliklerin de birlikte silinir.
-- Ferah yeni bir uygulama. Silme kodunu başka bir firmanın yapay zekâ modeli yedi kez inceledi, hiçbirinde onay vermedi. Haklı bulguları düzeltildi ya da yazıldı, son düzeltmeler ise incelenmedi. [Silme nasıl çalışır, sınırları neler](docs/tr/safety.md)
+- Ferah yeni bir uygulama. Silme kodunu başka bir firmanın yapay zekâ modeli dokuz kez inceledi, hiçbirinde onay vermedi. Son incelemede onaysız veri kaybı değil, yalnızca ekranda yanlış bilgi buldu. Haklı bulguları düzeltildi ya da yazıldı, son düzeltmeler ise incelenmedi. [Silme nasıl çalışır, sınırları neler](docs/tr/safety.md)
 
 [Katkı (İngilizce)](CONTRIBUTING.md) · [Sorun bildir](https://github.com/okutaybozkurt/Ferah/issues) · [MIT lisansı](LICENSE)

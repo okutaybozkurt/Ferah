@@ -8,7 +8,7 @@
 2. Silmeden hemen önce klasör, hiçbir parçasında sembolik bağlantı izlenmeden açılır ve gerçek yeri listeyle yeniden karşılaştırılır. Silinirken taşınırsa durulur.
 3. İçerideki bağlantıların kendisi silinir, gösterdikleri yere dokunulmaz. Başka diske geçilmez.
 4. Yalnızca aracın kendi açtıkları silinebilir. Bunlar adından ve dosya mı klasör mü olduğundan tanınır. Geri kalanın yalnızca adı görünür, ona dokunulmaz. Tek istisna Spotify, aşağıdaki sınırlara bak.
-5. Yalnızca onayladığın şey silinir. Onay ekranı açılırken Ferah seçtiklerinin içindeki her dosyayı kaydeder. Ondan sonra eklenen, taşınan, adı değişen, yerine başkası konan veya içi değişen dosya ve klasör yerinde kalır.
+5. Yalnızca onayladığın şey silinir. Onay ekranı seçtiklerini ölçerken Ferah her dosyayı kaydeder. Boyutlar ekrana geldikten sonra eklenen veya değişen dosya, eklenen, taşınan, adı değişen veya yerine başkası konan klasör yerinde kalır. Bir uygulamanın kapanmasını bekleyen kalemler **Yeniden denetle**'ye basınca yeniden ölçülür, çünkü o uygulama hâlâ yazıyordu.
 6. Onaylamak için düğmeyi basılı tutman gerekir, tek tıklama yetmez. VoiceOver basılı tutamadığı için orada tek bir bilinçli hareket onaylar.
 7. Geliştirme sürümü, sistemin geçici klasörü dışında silmeyi reddeder.
 
@@ -22,7 +22,7 @@
 - Aynı dosyanın ayrı ayrı seçtiğin iki klasörde de adı varsa ikincisi kalabilir, çünkü ilkini silmek onu değiştirir.
 - uv'yi `UV_LINK_MODE=symlink` ile kullanıyorsan sanal ortamların önbelleği gösterir, temizlikten sonra yeniden kurman gerekir. uv varsayılan olarak böyle çalışmaz.
 - macOS bir klasörün yerini denetlemeyi ve içinden silmeyi tek adımda yapamaz, arada mikrosaniyelik bir boşluk kalır. Senin hesabında çalışan kötü niyetli bir program bu boşluğu veya testlerin geçici klasörünü zorlayabilir, ama öyle bir program dosyalarını Ferah olmadan da silebilir. Ferah kazalara karşı korur, virüse karşı değil.
-- Ferah yeni bir uygulama. Silme kodunu geliştirme sırasında başka bir firmanın yapay zekâ modeli yedi kez inceledi ve hiçbirinde onay vermedi. Haklı bulguları düzeltildi ya da yukarıda yazıyor, son düzeltmeler ise yeniden incelenmedi. Silme kodu kısa ve tek dosyada: [`SafeDeleter.swift`](../../FerahCore/Sources/FerahCore/SafeDeleter.swift). Lütfen oku.
+- Ferah yeni bir uygulama. Silme kodunu geliştirme sırasında başka bir firmanın yapay zekâ modeli dokuz kez inceledi ve hiçbirinde onay vermedi. Son incelemede onaysız veri kaybı değil, yalnızca ekranda yanlış bilgi buldu. Haklı bulguları düzeltildi ya da yukarıda yazıyor, son düzeltmeler ise yeniden incelenmedi. Silme kodu kısa ve tek dosyada: [`SafeDeleter.swift`](../../FerahCore/Sources/FerahCore/SafeDeleter.swift). Lütfen oku.
 
 ## Sayılar ne anlama geliyor
 

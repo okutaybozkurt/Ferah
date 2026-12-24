@@ -213,7 +213,10 @@ private struct CacheRowView: View {
                 if isExpanded {
                     VStack(alignment: .leading, spacing: 10) {
                         if kind.definition.layout == .perFolder { ForEach(parts) { PartRow(model: model, part: $0, isOn: binding($0)) } }
-                        FactList(definition: kind.definition)
+                        FactList(
+                            definition: kind.definition,
+                            showsKept: !parts.contains { $0.isProjectInCache || !$0.containedProjects.isEmpty }
+                        )
                         FolderLink(model: model, kind: kind)
                     }
                     .padding(.leading, 57)
@@ -307,6 +310,7 @@ private struct PartRow: View {
                 if let activity = part.lastActivity {
                     Text(activity.text).font(.caption).foregroundStyle(.secondary)
                 }
+                ContainedProjects(part: part)
                 // Silmeye uygun olan seçmeden önce, uygun olmayan seçilince söylenir.
                 if let advice, advice != .inUse || isOn { AdviceText(advice: advice).font(.caption) }
             }

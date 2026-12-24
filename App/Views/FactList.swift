@@ -7,11 +7,13 @@ struct FactList: View {
     let definition: CacheDefinition
     /// Ne gideceği yanında zaten boyutuyla yazılıysa aynı şey cümleyle tekrarlanmaz.
     var showsOnlyKept = false
+    /// Önbelleğin içinde bir proje duruyorsa "kaynak kodun kalır" denemez.
+    var showsKept = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if !showsOnlyKept { fact("Removed", definition.removes, "trash", .red) }
-            fact("Kept", definition.keeps, "checkmark.shield", .green)
+            if showsKept { fact("Kept", definition.keeps, "checkmark.shield", .green) }
             if !showsOnlyKept { fact("Afterwards", definition.afterwards, "arrow.clockwise", .blue) }
         }
         .font(.callout)
@@ -63,6 +65,18 @@ struct FateIcon: View {
         case .lost: ("xmark", .red)
         }
         Image(systemName: symbol).foregroundStyle(color).frame(width: 16).accessibilityHidden(true)
+    }
+}
+
+/// Seçilen klasörün içinde bir proje duruyorsa bu her şeyden önce söylenir.
+struct ContainedProjects: View {
+    let part: CachePart
+
+    var body: some View {
+        if !part.containedProjects.isEmpty {
+            Text("Careful: there is a project inside this folder, and it is deleted too: \(part.containedProjects.formatted())")
+                .font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

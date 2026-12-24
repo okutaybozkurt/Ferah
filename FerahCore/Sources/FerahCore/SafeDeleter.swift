@@ -105,7 +105,7 @@ public struct SafeDeleter: Sendable {
         }
 
         // Son denetim: çekirdeğe "bu gerçekte neresi?" diye sorulur ve yanıt izin listesinde aranır.
-        guard scanned.isRecognized, target.isRecognized(folder), let real = folder.realPath(), DeletionTarget(absolutePath: real, home: home) == target else {
+        guard scanned.isRecognized, (try? target.isRecognized(folder)) == true, let real = folder.realPath(), DeletionTarget(absolutePath: real, home: home) == target else {
             throw .notAllowed
         }
         guard let info = folder.status(), let homeInfo = homeStatus(),
@@ -121,7 +121,7 @@ public struct SafeDeleter: Sendable {
         // Klasör gerçekten boşalmadan "silindi" denmez.
         guard run.report.failures == 0 else { return run.report }
         guard removesFolder else {
-            if (try? DirectoryListing.entries(of: folder.fd))?.contains(where: { target.covers($0, folder.type(of: $0)) }) != false {
+            if (try? DirectoryListing.entries(of: folder.fd))?.contains(where: { name in folder.type(of: name).map { target.covers(name, $0) } ?? false }) != false {
                 run.report.fail(name, String(localized: "new files appeared during deletion"))
             }
             return run.report
@@ -268,7 +268,8 @@ public struct SafeDeleter: Sendable {
 
     /// Silinemeyip yerinde kalan klasörün iznini eski haline getirir.
     private func relock(_ folder: DirectoryHandle, run: Run) {
-        guard let info = folder.status(), let mode = run.unlocked[info.st_ino] else { return }
+        // Bu arada izni başkası değiştirdiyse onun dediği kalır.
+        guard let info = folder.status(), let mode = run.unlocked[info.st_ino], info.st_mode & 0o7777 == 0o700 else { return }
         fchmod(folder.fd, mode)
     }
 
@@ -280,7 +281,9 @@ public struct SafeDeleter: Sendable {
         let flags = isFolder ? AT_REMOVEDIR : 0
         var code = unlinkat(folder.fd, name, flags) == 0 ? 0 : errno
         // Paket araçları bazı klasörleri salt okunur bırakır.
-        if code == EACCES, let path, let info = folder.status(), isInPlace(folder, at: path), fchmod(folder.fd, 0o700) == 0 {
+        // İzin, onaydan sonra veya silme sürerken değiştirildiyse kullanıcının kararıdır; açılmaz.
+        if code == EACCES, let path, let info = folder.status(), info.st_mode == run.approved.folders[info.st_ino]?.mode,
+           isInPlace(folder, at: path), fchmod(folder.fd, 0o700) == 0 {
             run.unlocked[info.st_ino] = run.unlocked[info.st_ino] ?? info.st_mode & 0o7777
             if isInPlace(folder, at: path) { code = unlinkat(folder.fd, name, flags) == 0 ? 0 : errno }
         }

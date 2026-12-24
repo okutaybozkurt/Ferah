@@ -72,7 +72,7 @@ enum DirectoryMeter {
             measurement: try measure(
                 target.components, in: home, covers: target.covers, contentIndex: target.contentIndex
             ),
-            isRecognized: target.isRecognized(handle)
+            isRecognized: try target.isRecognized(handle)
         )
     }
 

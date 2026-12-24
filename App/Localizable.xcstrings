@@ -2405,12 +2405,32 @@
         }
       }
     },
-    "Anything you added or changed inside these folders yourself is deleted too, and doesn't come back." : {
+    "Files you added or changed inside the tools' own folders are deleted too, and don't come back." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu klasörlerin içine kendin eklediğin veya elle değiştirdiğin her şey de silinir ve geri gelmez."
+            "value" : "Araçların kendi klasörlerine eklediğin veya orada değiştirdiğin dosyalar da silinir ve geri gelmez."
+          }
+        }
+      }
+    },
+    "Careful: this project itself is inside a cache folder, %@. If you delete that folder, the project goes too." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dikkat: bu projenin kendisi bir önbellek klasörünün içinde, %@. O klasörü silersen proje de gider."
+          }
+        }
+      }
+    },
+    "Careful: there is a project inside this folder, and it is deleted too: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dikkat: bu klasörün içinde bir proje var, o da silinir: %@"
           }
         }
       }
