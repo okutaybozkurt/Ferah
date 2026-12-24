@@ -20,7 +20,7 @@ Mac'indeki yedi geliştirici önbelleğini temizler. Başka hiçbir şeye dokunm
 curl -fsSL https://raw.githubusercontent.com/okutaybozkurt/Ferah/main/scripts/install.sh | zsh
 ```
 
-macOS 26 gerekir. İndirdiğin uygulamayı macOS ilk açılışta engellerse **Sistem Ayarları > Gizlilik ve Güvenlik**'te **Yine de Aç**'a bas. Terminalden kurunca bu uyarı çıkmaz.
+macOS 26 gerekir. Uygulama imzalı ve Apple'ın zararlı yazılım taramasından geçti (notarization).
 
 [Kendin derleyebilir ya da sahte dosyalarla deneyebilirsin](CONTRIBUTING.md) (İngilizce).
 

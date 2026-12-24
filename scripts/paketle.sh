@@ -18,6 +18,12 @@ uygulama="$gecici/icerik/Ferah.app"
 ditto "$gecici/dd/Build/Products/Release/Ferah.app" "$uygulama"
 kimlik=$(security find-identity -v -p codesigning | awk '/Developer ID Application.*759DZXL6FW/ {print $2; exit}')
 [[ -n "$kimlik" ]] || { echo "Developer ID sertifikası bulunamadı. / Developer ID certificate not found." >&2; exit 1; }
+# Hata ayıklama kayıtları geliştiricinin klasör yolunu taşır; pakete girmesin.
+# Debug records carry the maintainer's folder paths; keep them out of the package.
+strip -S "$uygulama/Contents/MacOS/Ferah"
+if grep -rqaF -e "$HOME" -e "$PWD" -e "$USER" "$uygulama"; then
+  echo "Pakette kişisel klasör yolu var, durdum. / The package contains a personal path, stopped." >&2; exit 1
+fi
 codesign --force --options runtime --timestamp --sign "$kimlik" "$uygulama"
 codesign --verify --strict "$uygulama"
 

@@ -20,7 +20,7 @@ Clears seven developer caches on your Mac. Touches nothing else.
 curl -fsSL https://raw.githubusercontent.com/okutaybozkurt/Ferah/main/scripts/install.sh | zsh
 ```
 
-Needs macOS 26. If macOS blocks the downloaded app on first launch, go to **System Settings > Privacy & Security** and click **Open Anyway**. The terminal install does not show this warning.
+Needs macOS 26. The app is signed and notarized: Apple scanned it for malware.
 
 You can also [build it yourself or try it with fake files](CONTRIBUTING.md).
 
